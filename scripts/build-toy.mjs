@@ -33,27 +33,23 @@ const TOY_CSS_EXTRA = `
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
 }
-.topbar {
-  padding: calc(16px + var(--safe-top)) calc(20px + var(--safe-right)) 14px calc(20px + var(--safe-left));
-}
-.toast-stack {
-  bottom: calc(20px + var(--safe-bottom));
-  right: calc(20px + var(--safe-right));
-}
-@media (max-width: 600px) {
-  .toast-stack {
-    left: calc(16px + var(--safe-left));
-    right: calc(16px + var(--safe-right));
-    bottom: calc(16px + var(--safe-bottom));
-  }
-}
 .text-btn.toy-locked {
-  color: var(--ink-3);
-  border-bottom: 1px dashed var(--line-strong);
+  position: relative;
+  color: var(--ink-2);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  padding: 2px 6px;
+  min-height: 26px;
+  line-height: 1;
+}
+.text-btn.toy-locked::after {
+  content: "";
+  position: absolute;
+  inset: -8px -2px;
 }
 .text-btn.toy-locked:hover {
   color: var(--accent);
-  border-bottom-color: var(--accent);
+  border-color: var(--accent);
 }
 .toy-status-line {
   font-size: 12px;
@@ -221,6 +217,71 @@ const TOY_CSS_EXTRA = `
 .rank-mine:empty { display: none; }
 .rank-mine-k { font-size: 12px; color: var(--ink-2); }
 .rank-mine-tip { font-size: 11.5px; color: var(--ink-3); }
+
+@media (max-width: 600px) {
+  .top-nav .text-btn.toy-locked {
+    min-height: 28px;
+    min-width: 0;
+    padding: 0 7px;
+    border: 1px dashed var(--line-strong);
+    border-bottom: 1px dashed var(--line-strong);
+    font-size: 11.5px;
+    gap: 3px;
+  }
+  .toy-cloud-row {
+    flex-direction: column;
+    align-items: stretch;
+    padding-top: 12px;
+    margin-top: 0;
+    gap: 8px;
+  }
+  .toy-cloud-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .toy-cloud-actions .btn-inline {
+    flex: 1 1 calc(50% - 4px);
+    text-align: center;
+  }
+  .toy-cloud-msg:empty { display: none; }
+  #toy-follow-modal #btn-toy-go-space {
+    flex: 1 1 100%;
+  }
+  .rank-head {
+    gap: 8px;
+    padding-bottom: 6px;
+    justify-content: space-between;
+  }
+  .rank-switch {
+    gap: 10px;
+  }
+  .rank-switch .text-btn {
+    min-height: 40px;
+    padding: 0 2px;
+    font-size: 12.5px;
+    border-bottom-width: 1.5px;
+  }
+  .rank-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px 0 12px;
+  }
+  .rank-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .rank-row {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 12px 2px;
+  }
+  .rank-mine {
+    padding: 12px;
+  }
+}
 `;
 
 const TOY_RANK_TAB_BTN = '        <button id="tbtn-rank" class="tab-btn" data-tab="tab-rank" type="button">排行</button>';
