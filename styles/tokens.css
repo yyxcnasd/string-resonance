@@ -5,9 +5,9 @@
    ========================================================================== */
 
 :root {
-  --font-serif: 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', 'STSong', Georgia, serif;
-  --font-sans: 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  --font-serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', Georgia, serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'HarmonyOS Sans SC', 'MiSans', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', 'Cascadia Mono', Consolas, 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', ui-monospace, monospace;
   --radius: 2px;
   --space-unit: 8px;
 }
@@ -81,26 +81,27 @@
   font-variant-numeric: tabular-nums lining-nums;
 }
 .num-exp {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.68em;
   font-weight: 500;
   line-height: 0;
   position: relative;
   vertical-align: baseline;
-  top: -0.46em;
-  margin-left: 0.06em;
-  letter-spacing: -0.02em;
+  top: -0.44em;
+  margin-left: 0.05em;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 .math-var {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-style: italic;
   font-weight: 500;
   white-space: nowrap;
   letter-spacing: 0.01em;
 }
 .math-up {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-style: normal;
   font-weight: 500;
   white-space: nowrap;
@@ -115,11 +116,12 @@
   vertical-align: baseline;
   font-weight: 500;
 }
-.math-var sub, .math-up sub { bottom: -0.24em; margin-left: 0.05em; }
-.math-var sup, .math-up sup { top: -0.42em; margin-left: 0.05em; }
+.math-var sub, .math-up sub { bottom: -0.22em; margin-left: 0.05em; }
+.math-var sup, .math-up sup { top: -0.40em; margin-left: 0.05em; }
 .math-eq {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 11.5px;
+  font-variant-numeric: tabular-nums lining-nums;
   color: var(--ink-2);
   padding: 6px 0;
   border-bottom: 1px dashed var(--line);

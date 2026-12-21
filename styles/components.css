@@ -725,6 +725,11 @@ body.reduce-motion .warp-overlay.play .warp-slit { animation: none !important; }
 
 [data-theme="light"] .buy-btn:disabled { opacity: 0.44; }
 
+/* 防止按钮内部任意嵌套的 span/sub/sup/svg 在数据刷新瞬间吞掉点击事件 */
+button * {
+  pointer-events: none;
+}
+
 /* 移动端响应式覆盖（置于文件末尾以确保层叠优先级） */
 @media (max-width: 600px) {
   .stage { height: 204px; -webkit-user-select: none; }

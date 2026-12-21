@@ -4,7 +4,7 @@
  * 平时完全透明静默，只在爽点瞬间点亮。
  */
 import { store } from '../core/state.js';
-import { getPalette } from './canvas.js';
+import { getPalette, clearCanvas } from './canvas.js';
 
 const beams = [];
 const screenWaves = [];
@@ -68,11 +68,11 @@ export function emitScreenWave(x, y, accent = true, heavy = false) {
 export function renderFxOverlay(dtReal) {
   if (!canvas || !ctx) return;
   if (beams.length === 0 && screenWaves.length === 0) {
-    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    clearCanvas(ctx);
     return;
   }
   const pal = getPalette();
-  ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+  clearCanvas(ctx);
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
 

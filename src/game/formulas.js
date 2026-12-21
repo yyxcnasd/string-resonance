@@ -4,7 +4,7 @@
 import { NEG_INF, logAdd, logSub, logSoftcap } from '../core/math.js';
 import {
   GEN_SPECS, BRANE_SPECS, SM_ROWS, COLLIDER_CHALLENGES,
-  MANIFOLD_SPECS, TOPO_CHALLENGES, SUPERSTRING_THEORIES, ACH_ROWS,
+  MANIFOLD_SPECS, TOPO_CHALLENGES, SUPERSTRING_THEORIES, ACH_ROWS, GLOBAL_PACE,
 } from '../data/config.js';
 import { store, hasSM, hasCh, hasTC, hasAch } from '../core/state.js';
 
@@ -195,7 +195,7 @@ export function calcBatchBuy(idx, mode) {
   let remain = s.logEp;
   for (let k = 0; k < desired; k++) {
     const c = getGenCostLog(idx, k);
-    if (remain >= c) {
+    if (remain + 1e-12 >= c) {
       remain = logSub(remain, c);
       total = logAdd(total, c);
       affordable++;
@@ -239,13 +239,21 @@ export function getCurrentEpsLog() {
   return raw;
 }
 
+export function getRealEpsLog(includeSpeed = true) {
+  const raw = getCurrentEpsLog();
+  if (raw <= NEG_INF / 2) return NEG_INF;
+  const s = store.state;
+  const mult = includeSpeed ? s.speedMult * (s.warpSpeedTimer > 0 ? 5.0 : 1.0) * GLOBAL_PACE : GLOBAL_PACE;
+  return raw + Math.log10(Math.max(1e-4, mult));
+}
+
 export function getClickGainLog(isSweet = false) {
-  const epsLog = getCurrentEpsLog();
-  const baseClick = Math.log10(1.5);
-  const base = epsLog > NEG_INF / 2 ? logAdd(baseClick, epsLog + Math.log10(0.036)) : baseClick;
-  const { lm } = getD1ExtraMultAndExp();
-  const comboBonus = isSweet ? Math.log10(1 + Math.min(20, store.state.combo) * 0.05) : 0;
-  return base + lm - 0.8 * Math.log10(getEffectiveAlpha()) + (isSweet ? Math.log10(3) : 0) + comboBonus;
+  // 点击严格锚定「实际每秒自动产率」，彻底消除 lm（共振/弦频/过载）二次乘算导致的百倍以上通胀
+  const realEpsLog = getRealEpsLog(true);
+  const baseClick = 0; // 1.0 Eₚ（冷启动 4 次精准拨弦即可买下首根 D1）
+  const base = realEpsLog > NEG_INF / 2 ? logAdd(baseClick, realEpsLog + Math.log10(0.04)) : baseClick;
+  const comboBonus = isSweet ? Math.log10(1 + Math.min(20, store.state.combo) * 0.015) : 0;
+  return base - 0.35 * Math.log10(getEffectiveAlpha()) + (isSweet ? Math.log10(3) : 0) + comboBonus;
 }
 
 export const getDimBoostReq = () => 3 + store.state.dimBoosts * 3;

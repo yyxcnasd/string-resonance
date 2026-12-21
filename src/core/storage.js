@@ -5,6 +5,7 @@ import { logSub, fmtLogHTML, fmtTime, SYM } from './math.js';
 import { SAVE_KEY, store, normalizeState } from './state.js';
 import { tickLogic } from '../game/engine.js';
 import { addLog, showToast } from '../ui/effects.js';
+import { enforceToySpeedBounds } from '../platform/toy.js';
 
 export function encodeSave() {
   store.state.lastSave = Date.now();
@@ -22,6 +23,7 @@ export function loadFromString(str, runOffline = false, onApplied = null) {
     const parsed = JSON.parse(decodeURIComponent(escape(atob(str.trim()))));
     if (typeof parsed.logEp === 'number' && Array.isArray(parsed.genBought)) {
       store.state = normalizeState(parsed);
+      enforceToySpeedBounds();
       const alphaEl = document.getElementById('alpha-slider');
       const fluxEl = document.getElementById('flux-slider');
       if (alphaEl) alphaEl.value = String(store.state.alphaPrime);

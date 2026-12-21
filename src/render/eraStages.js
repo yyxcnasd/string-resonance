@@ -5,7 +5,9 @@ import { BRANE_SPECS, MANIFOLD_SPECS } from '../data/config.js';
 import { store } from '../core/state.js';
 import { isBraneUnlocked, isThreeGenResonance } from '../game/formulas.js';
 import { fx } from '../ui/effects.js';
-import { drawTesseract } from './canvas.js';
+import { drawTesseract, clearCanvas } from './canvas.js';
+
+const CANVAS_FONT_FAMILY = '"Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", -apple-system, sans-serif';
 
 export function renderEraStages(canvases, dtReal, t, pal) {
   const s = store.state;
@@ -17,7 +19,7 @@ export function renderEraStages(canvases, dtReal, t, pal) {
     const w = canvases.brane.parentElement.clientWidth;
     const h = canvases.brane.parentElement.clientHeight;
     if (w > 0 && h > 0) {
-      c.clearRect(0, 0, w, h);
+      clearCanvas(c);
       const pad = 42;
       const xs = BRANE_SPECS.map((_, i) => pad + (i / 6) * (w - pad * 2));
 
@@ -48,7 +50,7 @@ export function renderEraStages(canvases, dtReal, t, pal) {
         c.globalAlpha = unl ? (alloc > 0 ? 0.85 : 0.28) : 0.22;
         c.lineWidth = alloc > 0 ? 1.5 : 0.8;
         c.beginPath(); c.moveTo(xs[i], 30); c.lineTo(xs[i], h - 26); c.stroke();
-        c.font = '500 10px "JetBrains Mono", monospace';
+        c.font = `500 10px ${CANVAS_FONT_FAMILY}`;
         c.textAlign = 'center';
         c.fillStyle = unl ? (alloc > 0 ? pal.ok : pal.ink) : pal.muted;
         c.fillText(b.code, xs[i], h - 10);
@@ -77,7 +79,7 @@ export function renderEraStages(canvases, dtReal, t, pal) {
     const h = canvases.cy.parentElement.clientHeight;
     if (w > 0 && h > 0) {
       fx.cyAngle += dtReal * 0.40;
-      c.clearRect(0, 0, w, h);
+      clearCanvas(c);
       const n = MANIFOLD_SPECS[s.activeManifold]?.n || 5;
       const cx = w / 2, cy = h / 2 + 4, R = Math.min(w, h) * 0.36;
       const hRatio = Math.max(0.35, Math.min(0.86, 0.46 + 0.03 * (s.h11 - s.h21)));
@@ -147,7 +149,7 @@ export function renderEraStages(canvases, dtReal, t, pal) {
       c.quadraticCurveTo(cx, cy + Math.sin(t * 3.8) * (hot ? 16 : 5), cx + w * 0.16 - gPx, cy);
       c.stroke();
 
-      c.font = '500 10px "JetBrains Mono", monospace';
+      c.font = `500 10px ${CANVAS_FONT_FAMILY}`;
       c.textAlign = 'center';
       c.fillStyle = pal.ink;
       c.fillText(`R = 10^${s.logRadius.toFixed(1)}`, cx - w * 0.16, h - 12);

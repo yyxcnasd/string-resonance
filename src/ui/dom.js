@@ -22,6 +22,7 @@ import {
 } from '../game/actions.js';
 import { fx, addLog, clearLogs, showToast, playWarp } from './effects.js';
 import { applyTheme, updateUI, renderStatsModal } from './view.js';
+import { isToyMode, toggleToySpeed, renderToyModalState } from '../platform/toy.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -457,6 +458,10 @@ export function bindEvents(onResize) {
 
   // 顶栏控制
   const cycleSpeed = () => {
+    if (isToyMode()) {
+      toggleToySpeed();
+      return;
+    }
     const i = SPEEDS.indexOf(store.state.speedMult);
     store.state.speedMult = SPEEDS[(i + 1) % SPEEDS.length];
     playTick(); updateUI();
@@ -475,7 +480,7 @@ export function bindEvents(onResize) {
 
   // 存档弹窗
   const modal = $('save-modal'), ta = $('save-textarea');
-  $('btn-save-modal').addEventListener('click', () => { renderStatsModal(); ta.value = encodeSave(); modal.classList.add('open'); });
+  $('btn-save-modal').addEventListener('click', () => { renderStatsModal(); renderToyModalState(); ta.value = encodeSave(); modal.classList.add('open'); });
   $('btn-close-modal').addEventListener('click', () => modal.classList.remove('open'));
   modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
   $('btn-reduce-motion').addEventListener('click', () => { store.state.reduceMotion = !store.state.reduceMotion; applyTheme(); saveToStorage(); });

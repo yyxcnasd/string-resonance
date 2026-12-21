@@ -13,11 +13,12 @@ import {
 } from '../game/formulas.js';
 import { isSweetWindow } from '../game/actions.js';
 import { fx } from '../ui/effects.js';
-import { drawTesseract } from './canvas.js';
+import { drawTesseract, clearCanvas } from './canvas.js';
 
 const TRAIL_LEN = 7;
 const trailHistory = [];
 const specLevels = new Float32Array(28);
+const CANVAS_FONT_FAMILY = '"Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", -apple-system, sans-serif';
 
 export function renderStringStage(stage, ctx, dtReal, t, pal) {
   const s = store.state;
@@ -46,7 +47,7 @@ export function renderStringStage(stage, ctx, dtReal, t, pal) {
 
   stage.classList.toggle('sweet', sweet || od);
 
-  ctx.clearRect(0, 0, w, h);
+  clearCanvas(ctx);
   ctx.save();
   if (fx.shake > 0.08 && !s.reduceMotion) {
     ctx.translate((Math.random() - 0.5) * fx.shake * 1.4, (Math.random() - 0.5) * fx.shake * 1.4);
@@ -410,7 +411,7 @@ export function renderStringStage(stage, ctx, dtReal, t, pal) {
     ctx.restore();
 
     ctx.save();
-    ctx.font = '500 10px "JetBrains Mono", monospace';
+    ctx.font = `500 10px ${CANVAS_FONT_FAMILY}`;
     ctx.textAlign = 'center';
     ctx.fillStyle = pal.accent;
     ctx.fillText(window.matchMedia?.('(pointer: coarse)').matches ? '◇' : '◇ F', a.x, a.y - r - 10);
@@ -426,7 +427,7 @@ export function renderStringStage(stage, ctx, dtReal, t, pal) {
     if (fl.alpha <= 0) { fx.floaters.splice(i, 1); continue; }
     ctx.save();
     ctx.globalAlpha = Math.max(0, Math.min(1, fl.alpha));
-    ctx.font = fl.accent ? '600 13px "JetBrains Mono", monospace' : '500 11.5px "JetBrains Mono", monospace';
+    ctx.font = fl.accent ? `600 13px ${CANVAS_FONT_FAMILY}` : `500 11.5px ${CANVAS_FONT_FAMILY}`;
     ctx.fillStyle = fl.accent ? (isDark ? '#FDE68A' : pal.accent) : pal.ink;
     ctx.fillText(fl.text, fl.x, fl.y);
     ctx.restore();

@@ -3,7 +3,7 @@
  */
 import { SCALE_MILESTONES } from './data/config.js';
 import { SAVE_KEY, store } from './core/state.js';
-import { saveToStorage, loadFromString } from './core/storage.js';
+import { saveToStorage, loadFromString, encodeSave } from './core/storage.js';
 import { tickLogic } from './game/engine.js';
 import { fitCanvas, getPalette } from './render/canvas.js';
 import { renderStringStage } from './render/stringStage.js';
@@ -12,6 +12,7 @@ import { initFxOverlay, renderFxOverlay } from './render/fxOverlay.js';
 import { buildStaticDOM, bindEvents } from './ui/dom.js';
 import { applyTheme, updateUI } from './ui/view.js';
 import { logEntries, addLog } from './ui/effects.js';
+import { initToyPlatform } from './platform/toy.js';
 
 function init() {
   const stage = document.getElementById('canvas-stage');
@@ -43,10 +44,18 @@ function init() {
   resizeAll();
   window.addEventListener('resize', resizeAll);
 
+  let hasLocalSave = false;
   try {
     const saved = localStorage.getItem(SAVE_KEY);
-    if (saved) loadFromString(saved, true, applyTheme);
+    if (saved) hasLocalSave = loadFromString(saved, true, applyTheme);
   } catch { /* ignore storage errors */ }
+
+  initToyPlatform({
+    hasLocalSave,
+    onRefresh: updateUI,
+    onEncodeSave: encodeSave,
+    onLoadSave: (str) => loadFromString(str, true, applyTheme),
+  });
 
   applyTheme();
   if (logEntries.length === 0) addLog(SCALE_MILESTONES[store.state.milestoneIdx || 0].lore);

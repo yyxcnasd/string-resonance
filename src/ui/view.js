@@ -14,14 +14,29 @@ import {
   getEffectiveAlpha, getWorldsheetCount, isBraneUnlocked, getUnlockedBraneCount,
   getBraneQuota, getAssignedStrings, getCrossBranePairs, getUnlockedManifoldCount,
   getModuliTotal, getFluxStability, isThreeGenResonance, getTickspeedLog,
-  getResonanceMult, getGenMultLog, getCurrentEpsLog, calcBatchBuy, getDimBoostReq,
+  getResonanceMult, getGenMultLog, getRealEpsLog, calcBatchBuy, getDimBoostReq,
   getQGainLog, getBGainLog, getTGainLog, canUnlockT4, getCollisionPeriod,
   isGenUnlocked, getDecayGainLog,
 } from '../game/formulas.js';
 import { getNextObjective } from '../game/objectives.js';
+import { isToyMode, isToyFollowUnlocked } from '../platform/toy.js';
 
 const $ = (id) => document.getElementById(id);
 const IS_TOUCH = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
+
+function setHTML(el, html) {
+  if (el && el.__lastHtml !== html) {
+    el.innerHTML = html;
+    el.__lastHtml = html;
+  }
+}
+
+function setText(el, txt) {
+  if (el && el.__lastText !== txt) {
+    el.textContent = txt;
+    el.__lastText = txt;
+  }
+}
 
 export function applyTheme() {
   const s = store.state;
@@ -68,39 +83,61 @@ export function updateUI() {
   $('tbtn-m').classList.toggle('hidden-tab', !s.t4Unlocked && !s.t5Unlocked);
 
   const spd = $('btn-speed');
-  spd.style.display = s.t1Unlocked ? 'inline-block' : 'none';
-  spd.textContent = `${s.speedMult}×`;
-  spd.classList.toggle('active', s.speedMult > 1);
   const mSpd = $('btn-modal-speed');
-  if (mSpd) {
-    mSpd.textContent = `流速：${s.speedMult}×`;
-    mSpd.classList.toggle('active', s.speedMult > 1);
+  if (isToyMode()) {
+    const unlocked = isToyFollowUnlocked();
+    spd.style.display = 'inline-flex';
+    spd.style.alignItems = 'center';
+    spd.style.gap = '4px';
+    if (!unlocked) {
+      setHTML(spd, '<span>2×</span><svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="2.2" y="5.2" width="7.6" height="5.6" rx="1"/><path d="M3.8 5.2V3.6a2.2 2.2 0 0 1 4.4 0v1.6"/></svg>');
+      spd.title = '关注 UP 主解锁 2× 演化流速';
+      spd.classList.remove('active');
+      spd.classList.add('toy-locked');
+    } else {
+      setText(spd, `${s.speedMult}×`);
+      spd.title = '切换 1× / 2× 演化流速';
+      spd.classList.toggle('active', s.speedMult > 1);
+      spd.classList.remove('toy-locked');
+    }
+    if (mSpd) {
+      setText(mSpd, unlocked ? `流速：${s.speedMult}×` : '流速：1×（关注解锁 2×）');
+      mSpd.classList.toggle('active', unlocked && s.speedMult > 1);
+    }
+  } else {
+    spd.style.display = s.t1Unlocked ? 'inline-block' : 'none';
+    setText(spd, `${s.speedMult}×`);
+    spd.classList.toggle('active', s.speedMult > 1);
+    if (mSpd) {
+      setText(mSpd, `流速：${s.speedMult}×`);
+      mSpd.classList.toggle('active', s.speedMult > 1);
+    }
   }
-  $('btn-audio').textContent = s.audioEnabled ? '音效' : '静音';
+  setText($('btn-audio'), s.audioEnabled ? '音效' : '静音');
   $('btn-audio').classList.toggle('active', !s.audioEnabled);
 
   let curScale = SCALE_MILESTONES[0];
   for (const m of SCALE_MILESTONES) if (s.logBestEp >= m.logEp) curScale = m;
-  $('scale-current').textContent = curScale.label;
+  setText($('scale-current'), curScale.label);
 
   // 主指标
-  $('val-ep').innerHTML = fmtLogHTML(s.logEp);
-  $('val-eps').innerHTML = `+${fmtLogHTML(getCurrentEpsLog())} /s`;
+  setHTML($('val-ep'), fmtLogHTML(s.logEp));
+  setHTML($('val-eps'), `+${fmtLogHTML(getRealEpsLog(true))} /s`);
   const resEl = $('val-res');
-  resEl.textContent = `共振 ${getResonanceMult().toFixed(2)}×`;
+  setText(resEl, `共振 ${getResonanceMult().toFixed(2)}×`);
   resEl.classList.toggle('accent-txt', s.resLevel >= 4 || s.odTimer > 0);
 
   // 次级货币
   $('row-q').classList.toggle('show', s.t1Unlocked);
-  if (s.t1Unlocked) $('val-q').innerHTML = `${fmtLogHTML(s.logQ)} <span style="color:var(--ink-3);font-size:11px;">(${s.condenseCount})</span>`;
+  if (s.t1Unlocked) setHTML($('val-q'), `${fmtLogHTML(s.logQ)} <span style="color:var(--ink-3);font-size:11px;">(${s.condenseCount})</span>`);
   $('row-b').classList.toggle('show', s.t2Unlocked);
-  if (s.t2Unlocked) $('val-b').innerHTML = `${fmtLogHTML(s.logB)} <span style="color:var(--ink-3);font-size:11px;">(${s.braneCount})</span>`;
+  if (s.t2Unlocked) setHTML($('val-b'), `${fmtLogHTML(s.logB)} <span style="color:var(--ink-3);font-size:11px;">(${s.braneCount})</span>`);
   $('row-t').classList.toggle('show', s.t3Unlocked);
-  if (s.t3Unlocked) $('val-t').innerHTML = `${fmtLogHTML(s.logT)} <span style="color:var(--ink-3);font-size:11px;">(${s.compactCount})</span>`;
+  if (s.t3Unlocked) setHTML($('val-t'), `${fmtLogHTML(s.logT)} <span style="color:var(--ink-3);font-size:11px;">(${s.compactCount})</span>`);
   $('row-sd').classList.toggle('show', s.t4Unlocked);
-  if (s.t4Unlocked) $('val-sd').innerHTML = `${fmtLogHTML(s.logSD)} <span style="color:var(--ink-3);font-size:11px;">(U:${s.uCores})</span>`;
+  if (s.t4Unlocked) setHTML($('val-sd'), `${fmtLogHTML(s.logSD)} <span style="color:var(--ink-3);font-size:11px;">(U:${s.uCores})</span>`);
   $('row-m').classList.toggle('show', s.t5Unlocked);
-  if (s.t5Unlocked) $('val-m').innerHTML = `${fmtLogHTML(s.logM)} <span style="color:var(--ink-3);font-size:11px;">(${s.decayCount})</span>`;
+  if (s.t5Unlocked) setHTML($('val-m'), `${fmtLogHTML(s.logM)} <span style="color:var(--ink-3);font-size:11px;">(${s.decayCount})</span>`);
 
   // 临时增益细条（仅激活时出现）
   const buffs = [];
@@ -111,13 +148,13 @@ export function updateUI() {
   if (s.uBurstTimer > 0) buffs.push(`U-对偶 ×316 · ${Math.ceil(s.uBurstTimer)}s`);
   if (s.mirrorInertia > 0) buffs.push(`镜像惯性 · ${Math.ceil(s.mirrorInertia)}s`);
   const strip = $('status-strip');
-  strip.innerHTML = buffs.map((b) => `<span>${b}</span>`).join('');
+  setHTML(strip, buffs.map((b) => `<span>${b}</span>`).join(''));
   strip.classList.toggle('show', buffs.length > 0);
 
   // 极简航标
   const obj = getNextObjective();
-  $('compass-text').innerHTML = obj.html;
-  $('compass-pct').textContent = `${Math.floor(obj.pct)}%`;
+  setHTML($('compass-text'), obj.html);
+  setText($('compass-pct'), `${Math.floor(obj.pct)}%`);
   $('compass-fill').style.width = `${Math.min(100, Math.max(0, obj.pct)).toFixed(1)}%`;
   $('compass').dataset.targetTab = obj.tab;
 
@@ -130,10 +167,10 @@ export function updateUI() {
   $('od-fill').style.width = `${Math.min(100, Math.max(0, odPct)).toFixed(1)}%`;
   const odBtn = $('btn-overdrive');
   if (s.odTimer > 0) {
-    odBtn.textContent = `泛音过载 ×4 · ${Math.ceil(s.odTimer)}s`;
+    setText(odBtn, `泛音过载 ×4 · ${Math.ceil(s.odTimer)}s`);
     odBtn.disabled = true; odBtn.classList.add('on');
   } else {
-    odBtn.textContent = `过载 ${Math.floor(s.odCharge)}%`;
+    setText(odBtn, `过载 ${Math.floor(s.odCharge)}%`);
     odBtn.disabled = s.odCharge < 100;
     odBtn.classList.toggle('on', s.odCharge >= 100);
   }
@@ -148,41 +185,41 @@ export function updateUI() {
     const activeDur = sp.id === 1 ? s.phaseLockTimer : sp.id === 2 ? s.surgeTimer : 0;
     btn.disabled = cd > 0;
     btn.classList.toggle('on', activeDur > 0);
-    btn.textContent = activeDur > 0
+    setText(btn, activeDur > 0
       ? `${sp.name} ${Math.ceil(activeDur)}s`
-      : cd > 0 ? `${sp.name} ${Math.ceil(cd)}s` : (IS_TOUCH ? sp.name : `${sp.name} [${sp.key}]`);
+      : cd > 0 ? `${sp.name} ${Math.ceil(cd)}s` : (IS_TOUCH ? sp.name : `${sp.name} [${sp.key}]`));
   });
 
   // 转生栈
   const reqD4 = getDimBoostReq();
   const dbReady = s.genBought[3] >= reqD4;
   $('box-dimboost').classList.toggle('show', s.genBought[2] > 0 || s.genBought[3] > 0 || s.dimBoosts > 0);
-  $('dimboost-meta').textContent = `D4 ${s.genBought[3]}/${reqD4}`;
-  $('dimboost-note').textContent = `第 ${s.dimBoosts} 层 · 全阶 ×${Math.pow(2.15, s.dimBoosts).toFixed(2)} → ×${Math.pow(2.15, s.dimBoosts + 1).toFixed(2)}`;
+  setText($('dimboost-meta'), `D4 ${s.genBought[3]}/${reqD4}`);
+  setText($('dimboost-note'), `第 ${s.dimBoosts} 层 · 全阶 ×${Math.pow(2.15, s.dimBoosts).toFixed(2)} → ×${Math.pow(2.15, s.dimBoosts + 1).toFixed(2)}`);
   const btnDb = $('btn-dimboost');
   btnDb.disabled = !dbReady; btnDb.classList.toggle('ready', dbReady);
 
   const qGain = getQGainLog();
   const cReady = qGain > NEG_INF / 2 && s.activeChallenge === -1;
   $('box-condense').classList.toggle('show', s.logBestEp >= 9.5 || s.t1Unlocked);
-  $('condense-meta').innerHTML = cReady ? `总 ${fmtLogHTML(logAdd(s.logQ, qGain))}` : `${pow10HTML(12)} ${SYM.Ep}`;
+  setHTML($('condense-meta'), cReady ? `总 ${fmtLogHTML(logAdd(s.logQ, qGain))}` : `${pow10HTML(12)} ${SYM.Ep}`);
   const btnC = $('btn-condense');
   btnC.disabled = !cReady; btnC.classList.toggle('ready', cReady);
-  btnC.innerHTML = cReady ? `凝聚 (+${fmtLogHTML(qGain)} ${SYM.Q})` : `需 ${pow10HTML(12)} ${SYM.Ep}`;
+  setHTML(btnC, cReady ? `凝聚 (+${fmtLogHTML(qGain)} ${SYM.Q})` : `需 ${pow10HTML(12)} ${SYM.Ep}`);
 
   const bGain = getBGainLog();
   const bReady = bGain > NEG_INF / 2;
   $('box-brane').classList.toggle('show', s.challengesDone.length === 4 || s.t2Unlocked);
   const btnB = $('btn-brane');
   btnB.disabled = !bReady; btnB.classList.toggle('ok', bReady);
-  btnB.innerHTML = bReady ? `锚定 (+${fmtLogHTML(bGain)} ${SYM.B})` : `需 ${pow10HTML(36)} ${SYM.Ep} · ${pow10HTML(6)} ${SYM.Q}`;
+  setHTML(btnB, bReady ? `锚定 (+${fmtLogHTML(bGain)} ${SYM.B})` : `需 ${pow10HTML(36)} ${SYM.Ep} · ${pow10HTML(6)} ${SYM.Q}`);
 
   const tGain = getTGainLog();
   const tReady = tGain > NEG_INF / 2;
   $('box-cy').classList.toggle('show', getUnlockedBraneCount() >= 6 || s.t3Unlocked);
   const btnCy = $('btn-cy');
   btnCy.disabled = !tReady; btnCy.classList.toggle('ready', tReady);
-  btnCy.innerHTML = tReady ? `紧致化 (+${fmtLogHTML(tGain)} ${SYM.T})` : `需七膜 · ${pow10HTML(100)} ${SYM.Ep}`;
+  setHTML(btnCy, tReady ? `紧致化 (+${fmtLogHTML(tGain)} ${SYM.T})` : `需七膜 · ${pow10HTML(100)} ${SYM.Ep}`);
 
   const t4Ready = canUnlockT4();
   $('box-dual').classList.toggle('show', !s.t4Unlocked && s.topoChallengesDone.length >= 2);
@@ -194,11 +231,11 @@ export function updateUI() {
   $('ts-row').classList.toggle('hidden', !showTs);
   if (showTs) {
     const tsCost = 2.8 + s.tickspeedBought * 1.08 + 0.012 * s.tickspeedBought * s.tickspeedBought;
-    $('ts-lv').textContent = `Lv.${s.tickspeedBought}`;
-    $('ts-mult').innerHTML = s.activeChallenge === 3 ? '已禁用' : fmtMultHTML(getTickspeedLog());
+    setText($('ts-lv'), `Lv.${s.tickspeedBought}`);
+    setHTML($('ts-mult'), s.activeChallenge === 3 ? '已禁用' : fmtMultHTML(getTickspeedLog()));
     const btnTs = $('btn-buy-ts');
-    btnTs.innerHTML = fmtLogHTML(tsCost);
-    btnTs.disabled = s.logEp < tsCost || s.activeChallenge === 3;
+    setHTML(btnTs, fmtLogHTML(tsCost));
+    btnTs.disabled = s.logEp + 1e-12 < tsCost || s.activeChallenge === 3;
   }
   $('btn-buy-max-all').style.display = hasSM('s') ? 'inline-block' : 'none';
   document.querySelectorAll('[data-bmode]').forEach((b) => b.classList.toggle('active', b.dataset.bmode === s.buyMode));
@@ -233,16 +270,16 @@ export function updateUI() {
     }
     row.classList.remove('hidden', 'locked');
 
-    $(`gen-count-${i}`).innerHTML = fmtLogHTML(s.logGenAmt[i]);
-    $(`gen-mult-${i}`).innerHTML = fmtMultHTML(getGenMultLog(i));
+    setHTML($(`gen-count-${i}`), fmtLogHTML(s.logGenAmt[i]));
+    setHTML($(`gen-mult-${i}`), fmtMultHTML(getGenMultLog(i)));
     $(`gen-bar-${i}`).style.width = `${(s.genBought[i] % 10) * 10}%`;
     const btn = $(`gen-buy-${i}`);
-    if (!unl) { btn.innerHTML = '—'; btn.disabled = true; }
+    if (!unl) { setHTML(btn, '—'); btn.disabled = true; }
     else {
       const b = calcBatchBuy(i, s.buyMode);
-      btn.innerHTML = s.buyMode === '1' || b.affordable === 0
+      setHTML(btn, s.buyMode === '1' || b.affordable === 0
         ? fmtLogHTML(b.costLog)
-        : `${fmtLogHTML(b.costLog)} <span style="opacity:.65">+${b.affordable}</span>`;
+        : `${fmtLogHTML(b.costLog)} <span style="opacity:.65">+${b.affordable}</span>`);
       btn.disabled = b.affordable === 0;
     }
   });
@@ -254,7 +291,7 @@ export function updateUI() {
   slider.min = hasCh(1) ? '0.15' : '0.2'; slider.max = hasCh(1) ? '6.0' : '5.0';
   slider.disabled = s.activeChallenge === 1;
   $('alpha-val').textContent = `${a.toFixed(2)}${s.activeChallenge === 1 ? ' · 锁定' : ''}`;
-  $('alpha-eff-click').textContent = `拨弦 ${Math.pow(a, -0.8).toFixed(2)}×`;
+  $('alpha-eff-click').textContent = `拨弦 ${Math.pow(a, -0.35).toFixed(2)}×`;
   $('alpha-eff-high').textContent = `D4–D8 ${Math.pow(a, 0.55).toFixed(2)}×`;
   $('alpha-eff-cost').textContent = `造价 ${Math.pow(a, -0.15).toFixed(2)}×`;
 
@@ -265,7 +302,7 @@ export function updateUI() {
     const done = s.worldsheetBought[ws.id];
     btn.classList.toggle('done', done);
     btn.disabled = done || s.logEp < ws.logCost;
-    $(`ws-cost-${ws.id}`).innerHTML = done ? '已激活' : fmtLogHTML(ws.logCost);
+    setHTML($(`ws-cost-${ws.id}`), done ? '已激活' : fmtLogHTML(ws.logCost));
   });
 
   // 标准模型
@@ -285,7 +322,7 @@ export function updateUI() {
         btn.classList.toggle('done', done);
         btn.classList.toggle('can', can);
         if (can) anySm = true;
-        $(`sm-cost-${n.id}`).innerHTML = done ? '✓' : `${fmtLogHTML(n.logCost)} ${SYM.Q}`;
+        setHTML($(`sm-cost-${n.id}`), done ? '✓' : `${fmtLogHTML(n.logCost)} ${SYM.Q}`);
       });
     });
     const cQcd = Math.log10(2) + s.qcdAmpLv * Math.log10(2.6);
@@ -317,8 +354,8 @@ export function updateUI() {
       const can = s.logTotalQ >= ch.reqLogQ && s.activeChallenge === -1;
       if (!done && can) anyCh = true;
       btn.disabled = !run && !can;
-      btn.innerHTML = run ? (s.logEp >= ch.targetLogEp ? '完成' : '退出')
-        : (done ? '重玩' : (can ? '进入' : `需 ${fmtLogHTML(ch.reqLogQ)} ${SYM.Q}`));
+      setHTML(btn, run ? (s.logEp >= ch.targetLogEp ? '完成' : '退出')
+        : (done ? '重玩' : (can ? '进入' : `需 ${fmtLogHTML(ch.reqLogQ)} ${SYM.Q}`)));
     });
   }
   $('dot-ch').classList.toggle('show', anyCh);
@@ -336,7 +373,7 @@ export function updateUI() {
       target = SUPERSTRING_THEORIES[idx].targets[curT];
     }
     cbar.classList.add('show');
-    $('ch-banner-text').innerHTML = `${name} · ${fmtLogHTML(s.logEp)} / ${fmtLogHTML(target)} ${SYM.Ep}`;
+    setHTML($('ch-banner-text'), `${name} · ${fmtLogHTML(s.logEp)} / ${fmtLogHTML(target)} ${SYM.Ep}`);
     $('btn-ch-complete').style.display = s.logEp >= target ? 'inline-block' : 'none';
   } else cbar.classList.remove('show');
 
@@ -483,9 +520,9 @@ export function updateUI() {
     dBtn.disabled = gain <= NEG_INF / 2;
     if (gain > NEG_INF / 2) {
       anyM = true;
-      dBtn.innerHTML = `假真空衰变 (+${fmtLogHTML(gain)} ${SYM.LM})`;
+      setHTML(dBtn, `假真空衰变 (+${fmtLogHTML(gain)} ${SYM.LM})`);
     } else {
-      dBtn.textContent = `衰变蓄能 ${Math.floor(avg)} / 150`;
+      setText(dBtn, `衰变蓄能 ${Math.floor(avg)} / 150`);
     }
 
     for (let i = 0; i < 4; i++) {
@@ -505,7 +542,7 @@ export function updateUI() {
       const btn = $(`btn-proto-${p}`);
       btn.disabled = done || !req || s.logM < PROTO_COSTS[p];
       if (!done && req && s.logM >= PROTO_COSTS[p]) anyM = true;
-      btn.innerHTML = done ? '已激活' : `${pow10HTML(PROTO_COSTS[p])} ${SYM.LM}`;
+      setHTML(btn, done ? '已激活' : `${pow10HTML(PROTO_COSTS[p])} ${SYM.LM}`);
     }
     $('ascend-line').classList.toggle('show', !!s.mProtocols[2]);
   }

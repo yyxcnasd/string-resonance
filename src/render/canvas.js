@@ -3,14 +3,23 @@
  */
 
 export function fitCanvas(canvas, ctx) {
-  if (!canvas || !canvas.parentElement || !ctx) return;
+  if (!canvas || !ctx) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const rect = canvas.parentElement.getBoundingClientRect();
+  const rect = canvas.getBoundingClientRect();
   if (rect.width > 0 && rect.height > 0) {
-    canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-    canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    canvas.width = Math.max(1, Math.round(rect.width * dpr));
+    canvas.height = Math.max(1, Math.round(rect.height * dpr));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
+}
+
+export function clearCanvas(ctx) {
+  const c = ctx?.canvas;
+  if (!c) return;
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, c.width, c.height);
+  ctx.restore();
 }
 
 export function getPalette() {

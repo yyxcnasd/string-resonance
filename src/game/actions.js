@@ -223,7 +223,7 @@ export function buyGen(idx, mode = '1', quiet = false) {
   let boughtAny = false;
   for (let i = 0; i < limit; i++) {
     const cost = getGenCostLog(idx);
-    if (s.logEp >= cost) {
+    if (s.logEp + 1e-12 >= cost) {
       s.logEp = logSub(s.logEp, cost);
       s.genBought[idx] += 1;
       s.logGenAmt[idx] = logAdd(s.logGenAmt[idx], 0);
@@ -246,7 +246,7 @@ export function buyTickspeed(maxMode = false, quiet = false) {
   const limit = maxMode ? 25 : 1;
   for (let i = 0; i < limit; i++) {
     const cost = 2.8 + s.tickspeedBought * 1.08 + 0.012 * s.tickspeedBought * s.tickspeedBought;
-    if (s.logEp >= cost) {
+    if (s.logEp + 1e-12 >= cost) {
       s.logEp = logSub(s.logEp, cost);
       s.tickspeedBought += 1;
       boughtAny = true;
