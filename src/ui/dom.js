@@ -11,8 +11,11 @@ import { store, createFreshState, hasSM } from '../core/state.js';
 import { playTick, playChime, playWarpChord } from '../core/audio.js';
 import { encodeSave, saveToStorage, loadFromString } from '../core/storage.js';
 import {
-  getDimBoostReq, getModuliTotal, getBraneQuota, getAssignedStrings,
+  getDimBoostReq, getDimBoostCap, getModuliTotal, getBraneQuota, getAssignedStrings,
   isBraneUnlocked, canUnlockT4, getCollisionPeriod,
+  getQcdCap, getQcdCostLog, getHarmonicOdCap, getHarmonicOdCostLog,
+  getRgFlowCap, getRgFlowCostLog, getBTensionCap, getBTensionCostLog,
+  getGPumpCap, getGPumpCostLog, getTopoAmpCap, getTopoAmpCostLog,
 } from '../game/formulas.js';
 import {
   pluckString, collectAnomaly, triggerOverdrive, useSkill, buyGen, buyTickspeed,
@@ -22,7 +25,7 @@ import {
 } from '../game/actions.js';
 import { fx, addLog, clearLogs, showToast, playWarp } from './effects.js';
 import { applyTheme, updateUI, renderStatsModal } from './view.js';
-import { isToyMode, toggleToySpeed, renderToyModalState } from '../platform/toy.js';
+import { isToyMode, toggleToySpeed, renderToyModalState, checkToyInputSafety } from '../platform/toy.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -71,7 +74,7 @@ export function buildStaticDOM() {
   // Q 可重复强化
   $('q-rep-grid').innerHTML = `
     <button class="flat-item" id="btn-rep-qcd" type="button">
-      <span>QCD 放大 <span id="lv-qcd" class="flat-cost">0</span><span class="flat-sub">全阶 ×1.26 / 级</span></span>
+      <span>QCD 放大 <span id="lv-qcd" class="flat-cost">0</span><span class="flat-sub">全阶 ×1.25 / 级</span></span>
       <span class="flat-cost" id="cost-qcd">2 ${SYM.Q}</span>
     </button>
     <button class="flat-item" id="btn-rep-od" type="button">
@@ -214,7 +217,7 @@ export function bindEvents(onResize) {
     else if (e.code === 'KeyZ') { useSkill(0, updateUI); updateUI(); }
     else if (e.code === 'KeyX') { useSkill(1, updateUI); updateUI(); }
     else if (e.code === 'KeyC') { useSkill(2, updateUI); updateUI(); }
-    else if (e.code === 'KeyB' && store.state.genBought[3] >= getDimBoostReq()) { doDimBoost(); updateUI(); }
+    else if (e.code === 'KeyB' && store.state.dimBoosts < getDimBoostCap() && store.state.genBought[3] >= getDimBoostReq()) { doDimBoost(); updateUI(); }
     else if (e.code === 'KeyM' && hasSM('s')) {
       buyTickspeed(true, true);
       for (let i = 7; i >= 0; i--) buyGen(i, 'max', true);
@@ -309,18 +312,19 @@ export function bindEvents(onResize) {
     }
   });
   $('btn-rep-qcd').addEventListener('click', () => {
-    const c = Math.log10(2) + store.state.qcdAmpLv * Math.log10(2.6);
-    if (store.state.logQ >= c) { store.state.logQ = logSub(store.state.logQ, c); store.state.qcdAmpLv++; playTick(); updateUI(); }
+    if (store.state.qcdAmpLv >= getQcdCap()) return;
+    const c = getQcdCostLog();
+    if (store.state.logQ + 1e-12 >= c) { store.state.logQ = logSub(store.state.logQ, c); store.state.qcdAmpLv++; playTick(); updateUI(); }
   });
   $('btn-rep-od').addEventListener('click', () => {
-    if (store.state.harmonicOdLv >= 16) return;
-    const c = Math.log10(5) + store.state.harmonicOdLv * Math.log10(4.2);
-    if (store.state.logQ >= c) { store.state.logQ = logSub(store.state.logQ, c); store.state.harmonicOdLv++; playTick(); updateUI(); }
+    if (store.state.harmonicOdLv >= getHarmonicOdCap()) return;
+    const c = getHarmonicOdCostLog();
+    if (store.state.logQ + 1e-12 >= c) { store.state.logQ = logSub(store.state.logQ, c); store.state.harmonicOdLv++; playTick(); updateUI(); }
   });
   $('btn-rep-rg').addEventListener('click', () => {
-    if (store.state.rgFlowLv >= 12) return;
-    const c = 2.0 + store.state.rgFlowLv * 0.82;
-    if (store.state.logQ >= c) { store.state.logQ = logSub(store.state.logQ, c); store.state.rgFlowLv++; playTick(); updateUI(); }
+    if (store.state.rgFlowLv >= getRgFlowCap()) return;
+    const c = getRgFlowCostLog();
+    if (store.state.logQ + 1e-12 >= c) { store.state.logQ = logSub(store.state.logQ, c); store.state.rgFlowLv++; playTick(); updateUI(); }
   });
 
   // 挑战
@@ -384,12 +388,14 @@ export function bindEvents(onResize) {
     if (store.state.collisionTimer >= getCollisionPeriod()) { triggerCollision(false); updateUI(); }
   });
   $('btn-rep-btens').addEventListener('click', () => {
-    const c = Math.log10(2) + store.state.bTensionLv * Math.log10(3.3);
-    if (store.state.logB >= c) { store.state.logB = logSub(store.state.logB, c); store.state.bTensionLv++; playTick(); updateUI(); }
+    if (store.state.bTensionLv >= getBTensionCap()) return;
+    const c = getBTensionCostLog();
+    if (store.state.logB + 1e-12 >= c) { store.state.logB = logSub(store.state.logB, c); store.state.bTensionLv++; playTick(); updateUI(); }
   });
   $('btn-rep-gpump').addEventListener('click', () => {
-    const c = Math.log10(5) + store.state.gPumpLv * Math.log10(4.0);
-    if (store.state.logB >= c) { store.state.logB = logSub(store.state.logB, c); store.state.gPumpLv++; playTick(); updateUI(); }
+    if (store.state.gPumpLv >= getGPumpCap()) return;
+    const c = getGPumpCostLog();
+    if (store.state.logB + 1e-12 >= c) { store.state.logB = logSub(store.state.logB, c); store.state.gPumpLv++; playTick(); updateUI(); }
   });
 
   // T3 卡拉比-丘
@@ -405,8 +411,9 @@ export function bindEvents(onResize) {
     updateUI();
   });
   $('btn-rep-topo').addEventListener('click', () => {
-    const c = Math.log10(2) + store.state.topoAmpLv * Math.log10(3.8);
-    if (store.state.logT >= c) { store.state.logT = logSub(store.state.logT, c); store.state.topoAmpLv++; playTick(); updateUI(); }
+    if (store.state.topoAmpLv >= getTopoAmpCap()) return;
+    const c = getTopoAmpCostLog();
+    if (store.state.logT + 1e-12 >= c) { store.state.logT = logSub(store.state.logT, c); store.state.topoAmpLv++; playTick(); updateUI(); }
   });
   $('man-grid').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-man]');
@@ -490,8 +497,14 @@ export function bindEvents(onResize) {
     e.target.textContent = '已复制';
     setTimeout(() => { e.target.textContent = '复制'; }, 1600);
   });
-  $('btn-import-save').addEventListener('click', () => {
-    if (loadFromString(ta.value, false, applyTheme)) {
+  $('btn-import-save').addEventListener('click', async () => {
+    const raw = ta.value.trim();
+    if (!raw) { showToast('存档', '请输入存档码'); return; }
+    if (isToyMode()) {
+      const okSafe = await checkToyInputSafety(raw, 'save_import');
+      if (!okSafe) return;
+    }
+    if (loadFromString(raw, false, applyTheme)) {
       saveToStorage(); modal.classList.remove('open'); showToast('存档', '已恢复进度'); updateUI();
     } else showToast('存档', '格式无效');
   });

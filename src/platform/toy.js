@@ -100,6 +100,53 @@ export function isToyFollowUnlocked() {
   return toyState.followUnlocked;
 }
 
+/**
+ * 玩家文本输入安全检测（保护存档导入输入框，满足 Toy 平台合规审计要求）
+ * 严格遵循三态契约：仅 passed === true 放行，unavailable / rejected / 未登录均拦截提示
+ */
+export async function checkToyInputSafety(rawText, scene = 'save_import') {
+  const text = String(rawText ?? '').trim();
+  if (!text) return false;
+  const byteLen = new TextEncoder().encode(text).length;
+  if (byteLen > 16384) {
+    showToast('安全检测', '输入内容过长，超出平台检测上限');
+    return false;
+  }
+  if (!window.toy || typeof window.toy.checkInputSafety !== 'function') {
+    showToast('安全检测', '当前环境暂不支持内容安全检测');
+    return false;
+  }
+  if (Date.now() < toyState.backoffUntil) {
+    showToast('安全检测', '请求过于频繁，请稍后再试');
+    return false;
+  }
+  if (!(await safeIsSupport('checkInputSafety'))) {
+    showToast('安全检测', '当前环境暂不支持内容安全检测');
+    return false;
+  }
+  try {
+    const res = await window.toy.checkInputSafety({ text, scene });
+    resetBackoff();
+    if (res && res.passed) return true;
+    if (res && res.status === 'rejected') {
+      showToast('安全检测', '输入内容未通过安全检测，请更换后重试');
+      return false;
+    }
+    showToast('安全检测', '暂时没法验证，请稍后再试');
+    return false;
+  } catch (err) {
+    if (isRateLimited(err)) {
+      applyBackoff();
+      showToast('安全检测', '请求过于频繁，请稍后再试');
+    } else if (err?.type === 'not_logged_in') {
+      showToast('安全检测', '请先登录 B站账号后再导入存档');
+    } else {
+      showToast('安全检测', '暂时没法验证，请稍后再试');
+    }
+    return false;
+  }
+}
+
 export function toggleToySpeed() {
   if (!toyState.followUnlocked) {
     openToyFollowModal();

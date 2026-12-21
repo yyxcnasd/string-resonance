@@ -82,13 +82,68 @@ export function getTickspeedLog() {
   const s = store.state;
   if (s.activeChallenge === 3) return 0;
   const cap = (hasSM('photon') && hasSM('gluon') && hasSM('W') && hasSM('Z')) ? 6.5 : 5.5;
-  return logSoftcap(s.tickspeedBought * Math.log10(getTickspeedBase()), cap, 0.52);
+  return logSoftcap(s.tickspeedBought * Math.log10(getTickspeedBase()), cap, 0.42);
 }
 
 export const getTickspeedCostLog = () => {
   const n = store.state.tickspeedBought;
-  return 2.8 + n * 1.08 + 0.012 * n * n;
+  return 2.8 + n * 1.12 + 0.018 * n * n;
 };
+
+/* ---------- 随进度递增的能力上限与超线性（二次）造价曲线 ---------- */
+export function getDimBoostCap() {
+  const s = store.state;
+  return 4 + (s.t1Unlocked ? 4 : 0) + Math.floor(s.challengesDone.length / 2)
+    + (s.t2Unlocked ? 4 : 0) + (s.t3Unlocked ? 4 : 0) + (s.t4Unlocked ? 4 : 0) + (s.t5Unlocked ? 6 : 0);
+}
+export const getDimBoostReq = () => {
+  const lv = store.state.dimBoosts;
+  return 3 + lv * 3 + Math.floor(lv * lv * 0.4);
+};
+
+export function getQcdCap() {
+  const s = store.state;
+  return 8 + s.challengesDone.length * 3 + (s.t2Unlocked ? 6 : 0) + (s.t3Unlocked ? 6 : 0) + (s.t4Unlocked ? 8 : 0);
+}
+export const getQcdCostLog = (lv = store.state.qcdAmpLv) =>
+  Math.log10(3) + lv * 0.52 + 0.045 * lv * lv;
+
+export function getHarmonicOdCap() {
+  const s = store.state;
+  return Math.min(16, 6 + s.challengesDone.length * 2 + (s.t2Unlocked ? 2 : 0));
+}
+export const getHarmonicOdCostLog = (lv = store.state.harmonicOdLv) =>
+  Math.log10(5) + lv * 0.65 + 0.04 * lv * lv;
+
+export const getRgFlowCap = () => 12;
+export const getRgFlowCostLog = (lv = store.state.rgFlowLv) =>
+  2.0 + lv * 0.85 + 0.06 * lv * lv;
+
+export function getBTensionCap() {
+  const s = store.state;
+  return 6 + Math.max(0, getUnlockedBraneCount() - 1) * 2 + (s.t3Unlocked ? 6 : 0) + (s.t4Unlocked ? 6 : 0);
+}
+export const getBTensionCostLog = (lv = store.state.bTensionLv) =>
+  Math.log10(2) + lv * 0.62 + 0.055 * lv * lv;
+
+export function getGPumpCap() {
+  const s = store.state;
+  return 5 + Math.max(0, getUnlockedBraneCount() - 2) * 2 + (s.t3Unlocked ? 5 : 0) + (s.t4Unlocked ? 5 : 0);
+}
+export const getGPumpCostLog = (lv = store.state.gPumpLv) =>
+  Math.log10(5) + lv * 0.72 + 0.06 * lv * lv;
+
+export function getTopoAmpCap() {
+  const s = store.state;
+  return 5 + s.topoChallengesDone.length * 3 + Math.max(0, getUnlockedManifoldCount() - 1) * 2 + (s.t4Unlocked ? 6 : 0);
+}
+export const getTopoAmpCostLog = (lv = store.state.topoAmpLv) =>
+  Math.log10(2) + lv * 0.70 + 0.065 * lv * lv;
+
+export function getUCoreCap() {
+  const s = store.state;
+  return 5 + s.ssTiers.reduce((a, b) => a + b, 0) + (s.t5Unlocked ? 10 : 0);
+}
 
 export function getCompletedSMRows() {
   let count = 0;
@@ -109,18 +164,18 @@ export function getAllTierMultLog() {
   const s = store.state;
   let lm = 0;
   lm += getWorldsheetCount() * Math.log10(1.70);
-  lm += s.dimBoosts * Math.log10(2.15);
+  lm += s.dimBoosts * Math.log10(2.00);
   lm += s.smUnlocked.length * Math.log10(1.22);
   lm += getCompletedSMRows() * Math.log10(1.65);
-  if (hasSM('photon') && s.logQ > 0) lm += 0.22 * s.logQ;
-  lm += s.qcdAmpLv * Math.log10(1.26);
+  if (hasSM('photon') && s.logQ > 0) lm += logSoftcap(0.22 * s.logQ, 6.0, 0.50);
+  lm += s.qcdAmpLv * Math.log10(1.25);
   lm += s.challengesDone.length * Math.log10(2.1);
 
   if (s.t2Unlocked) {
-    if (s.logTotalB > 0) lm += 0.35 * s.logTotalB;
+    if (s.logTotalB > 0) lm += logSoftcap(0.32 * s.logTotalB, 10.0, 0.50);
     lm += getCrossBranePairs() * Math.log10(2.2);
-    if (s.logHolo > 0) lm += 0.58 * s.logHolo;
-    lm += s.bTensionLv * Math.log10(1.65);
+    if (s.logHolo > 0) lm += logSoftcap(0.52 * s.logHolo, 18.0, 0.45);
+    lm += s.bTensionLv * Math.log10(1.50);
     if (isBraneUnlocked(6) && s.braneAlloc[6] > 0) {
       const tot = Math.max(1, getAssignedStrings());
       lm += Math.log10(tot * tot);
@@ -131,22 +186,22 @@ export function getAllTierMultLog() {
     const { h11 } = getEffectiveHodge();
     const stab = getFluxStability();
     const manScale = 1 + 0.15 * getUnlockedManifoldCount();
-    lm += h11 * 0.40 * stab * manScale;
+    lm += logSoftcap(h11 * 0.40 * stab * manScale, 20.0, 0.55);
     if (isThreeGenResonance()) lm += Math.log10(s.activeManifold === 3 ? 81 : 27);
     else if (s.ssTiers[1] >= 3) lm += Math.log10(1 + 2 * Math.abs(s.h11 - s.h21));
-    lm += s.topoAmpLv * Math.log10(4.5);
+    lm += s.topoAmpLv * Math.log10(2.50);
     lm += s.topoChallengesDone.length * 0.95;
   }
 
   if (s.t4Unlocked) {
     lm += s.logWinding;
-    if (s.logSD > 0) lm += 0.45 * s.logSD;
-    lm += s.uCores * Math.log10(3.5);
+    if (s.logSD > 0) lm += logSoftcap(0.40 * s.logSD, 14.0, 0.50);
+    lm += s.uCores * Math.log10(2.50);
     if (s.uBurstTimer > 0) lm += 2.5;
     if (s.gs > 2.0) lm -= 1.5 * Math.log10(s.gs / 2.0);
   }
 
-  if (s.t5Unlocked && s.logTotalM > 0) lm += 1.2 * s.logTotalM;
+  if (s.t5Unlocked && s.logTotalM > 0) lm += logSoftcap(1.0 * s.logTotalM, 24.0, 0.50);
   if (s.ascensions > 0) lm += s.ascensions;
 
   lm += s.achDone.length * Math.log10(1.05);
@@ -184,7 +239,9 @@ export function getGenCostLog(idx, offset = 0) {
   if (s.ssTiers[3] >= 3) rFactor *= 0.95;
   let logR = sp.logR * rFactor;
   if (s.activeChallenge === 23) logR += 0.08;
-  return c0 + (s.genBought[idx] + offset) * logR - 0.15 * Math.log10(getEffectiveAlpha());
+  const n = s.genBought[idx] + offset;
+  const over = Math.max(0, n - 40);
+  return c0 + n * logR + 0.0022 * over * over - 0.15 * Math.log10(getEffectiveAlpha());
 }
 
 export function calcBatchBuy(idx, mode) {
@@ -214,10 +271,10 @@ export function calcBatchBuy(idx, mode) {
 
 export function getGenMultLog(idx) {
   const s = store.state;
-  let jumpBase = 1.95;
-  if (s.logBestEp >= 20) jumpBase = 2.20;
-  if (hasSM('higgs')) jumpBase = 3.00 + 0.02 * Math.min(s.condenseCount, 25);
-  const logJump = logSoftcap(Math.floor(s.genBought[idx] / 10) * Math.log10(jumpBase), 20.0, 0.68);
+  let jumpBase = 1.85;
+  if (s.logBestEp >= 20) jumpBase = 2.10;
+  if (hasSM('higgs')) jumpBase = 2.65 + 0.015 * Math.min(s.condenseCount, 20);
+  const logJump = logSoftcap(Math.floor(s.genBought[idx] / 10) * Math.log10(jumpBase), 12.0, 0.55);
 
   let logGluon = 0;
   if (hasSM('gluon') && s.activeChallenge !== 0 && idx < 7 && s.genBought[idx + 1] > 0) {
@@ -255,8 +312,6 @@ export function getClickGainLog(isSweet = false) {
   const comboBonus = isSweet ? Math.log10(1 + Math.min(20, store.state.combo) * 0.015) : 0;
   return base - 0.35 * Math.log10(getEffectiveAlpha()) + (isSweet ? Math.log10(3) : 0) + comboBonus;
 }
-
-export const getDimBoostReq = () => 3 + store.state.dimBoosts * 3;
 
 export function getComplexBonusLog() {
   const s = store.state;
@@ -316,7 +371,7 @@ export const canUnlockT4 = () => {
 export function getGravitonRateLog() {
   const s = store.state;
   if (!isBraneUnlocked(2) || s.activeChallenge === 20) return NEG_INF;
-  let r = 0.3 + 0.28 * Math.max(0, s.logTotalB) + s.gPumpLv * Math.log10(3.05);
+  let r = 0.3 + 0.28 * Math.max(0, s.logTotalB) + s.gPumpLv * Math.log10(2.20);
   if (isBraneUnlocked(5) && s.braneAlloc[5] > 0) r += 2.0 + 0.35 * s.braneAlloc[5];
   if (s.t3Unlocked && s.activeManifold === 2) r += Math.log10(2.0);
   return r;

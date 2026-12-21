@@ -2,7 +2,7 @@
  * 视图刷新层：将状态映射为极简 DOM（渐进显现、精确公式排印）
  */
 import {
-  NEG_INF, logAdd, fmtLogHTML, fmtMultHTML, pow10HTML, fmtTime, SYM,
+  NEG_INF, logAdd, fmtLog, fmtLogHTML, fmtMultHTML, pow10HTML, fmtTime, SYM,
 } from '../core/math.js';
 import {
   GEN_SPECS, WORLDSHEET_SPECS, SM_ROWS, COLLIDER_CHALLENGES, BRANE_SPECS,
@@ -13,10 +13,13 @@ import { store, hasSM, hasCh, hasTC, hasAch, getTotalSSTiers } from '../core/sta
 import {
   getEffectiveAlpha, getWorldsheetCount, isBraneUnlocked, getUnlockedBraneCount,
   getBraneQuota, getAssignedStrings, getCrossBranePairs, getUnlockedManifoldCount,
-  getModuliTotal, getFluxStability, isThreeGenResonance, getTickspeedLog,
-  getResonanceMult, getGenMultLog, getRealEpsLog, calcBatchBuy, getDimBoostReq,
+  getModuliTotal, getFluxStability, isThreeGenResonance, getTickspeedLog, getTickspeedCostLog,
+  getResonanceMult, getGenMultLog, getRealEpsLog, calcBatchBuy, getDimBoostReq, getDimBoostCap,
   getQGainLog, getBGainLog, getTGainLog, canUnlockT4, getCollisionPeriod,
   isGenUnlocked, getDecayGainLog,
+  getQcdCap, getQcdCostLog, getHarmonicOdCap, getHarmonicOdCostLog,
+  getRgFlowCap, getRgFlowCostLog, getBTensionCap, getBTensionCostLog,
+  getGPumpCap, getGPumpCostLog, getTopoAmpCap, getTopoAmpCostLog, getUCoreCap,
 } from '../game/formulas.js';
 import { getNextObjective } from '../game/objectives.js';
 import { isToyMode, isToyFollowUnlocked } from '../platform/toy.js';
@@ -192,12 +195,17 @@ export function updateUI() {
 
   // 转生栈
   const reqD4 = getDimBoostReq();
-  const dbReady = s.genBought[3] >= reqD4;
+  const dbCap = getDimBoostCap();
+  const dbCapped = s.dimBoosts >= dbCap;
+  const dbReady = !dbCapped && s.genBought[3] >= reqD4;
   $('box-dimboost').classList.toggle('show', s.genBought[2] > 0 || s.genBought[3] > 0 || s.dimBoosts > 0);
-  setText($('dimboost-meta'), `D4 ${s.genBought[3]}/${reqD4}`);
-  setText($('dimboost-note'), `第 ${s.dimBoosts} 层 · 全阶 ×${Math.pow(2.15, s.dimBoosts).toFixed(2)} → ×${Math.pow(2.15, s.dimBoosts + 1).toFixed(2)}`);
+  setText($('dimboost-meta'), dbCapped ? `上限 ${dbCap}/${dbCap}` : `D4 ${s.genBought[3]}/${reqD4}`);
+  setText($('dimboost-note'), dbCapped
+    ? `第 ${s.dimBoosts}/${dbCap} 层 · 全阶 ×${fmtLog(s.dimBoosts * Math.log10(2.0))}（推进纪元拓展上限）`
+    : `第 ${s.dimBoosts}/${dbCap} 层 · 全阶 ×${fmtLog(s.dimBoosts * Math.log10(2.0))} → ×${fmtLog((s.dimBoosts + 1) * Math.log10(2.0))}`);
   const btnDb = $('btn-dimboost');
   btnDb.disabled = !dbReady; btnDb.classList.toggle('ready', dbReady);
+  setText(btnDb, dbCapped ? '已达当前上限' : '跃迁 · 全阶 ×2.00');
 
   const qGain = getQGainLog();
   const cReady = qGain > NEG_INF / 2 && s.activeChallenge === -1;
@@ -230,7 +238,7 @@ export function updateUI() {
   const showTs = s.logBestEp >= 2.2 || s.tickspeedBought > 0 || s.t1Unlocked;
   $('ts-row').classList.toggle('hidden', !showTs);
   if (showTs) {
-    const tsCost = 2.8 + s.tickspeedBought * 1.08 + 0.012 * s.tickspeedBought * s.tickspeedBought;
+    const tsCost = getTickspeedCostLog();
     setText($('ts-lv'), `Lv.${s.tickspeedBought}`);
     setHTML($('ts-mult'), s.activeChallenge === 3 ? '已禁用' : fmtMultHTML(getTickspeedLog()));
     const btnTs = $('btn-buy-ts');
@@ -325,20 +333,23 @@ export function updateUI() {
         setHTML($(`sm-cost-${n.id}`), done ? '✓' : `${fmtLogHTML(n.logCost)} ${SYM.Q}`);
       });
     });
-    const cQcd = Math.log10(2) + s.qcdAmpLv * Math.log10(2.6);
-    $('lv-qcd').textContent = `Lv.${s.qcdAmpLv}`;
-    $('cost-qcd').innerHTML = `${fmtLogHTML(cQcd)} ${SYM.Q}`;
-    $('btn-rep-qcd').disabled = s.logQ < cQcd;
+    const qcdCap = getQcdCap();
+    const cQcd = getQcdCostLog();
+    setText($('lv-qcd'), `Lv.${s.qcdAmpLv}/${qcdCap}`);
+    setHTML($('cost-qcd'), s.qcdAmpLv >= qcdCap ? '上限' : `${fmtLogHTML(cQcd)} ${SYM.Q}`);
+    $('btn-rep-qcd').disabled = s.qcdAmpLv >= qcdCap || s.logQ + 1e-12 < cQcd;
 
-    const cOd = Math.log10(5) + s.harmonicOdLv * Math.log10(4.2);
-    $('lv-od').textContent = `Lv.${s.harmonicOdLv}/16`;
-    $('cost-od').innerHTML = s.harmonicOdLv >= 16 ? '满' : `${fmtLogHTML(cOd)} ${SYM.Q}`;
-    $('btn-rep-od').disabled = s.harmonicOdLv >= 16 || s.logQ < cOd;
+    const odCap = getHarmonicOdCap();
+    const cOd = getHarmonicOdCostLog();
+    setText($('lv-od'), `Lv.${s.harmonicOdLv}/${odCap}`);
+    setHTML($('cost-od'), s.harmonicOdLv >= odCap ? '上限' : `${fmtLogHTML(cOd)} ${SYM.Q}`);
+    $('btn-rep-od').disabled = s.harmonicOdLv >= odCap || s.logQ + 1e-12 < cOd;
 
-    const cRg = 2.0 + s.rgFlowLv * 0.82;
-    $('lv-rg').textContent = `Lv.${s.rgFlowLv}/12`;
-    $('cost-rg').innerHTML = s.rgFlowLv >= 12 ? '满' : `${fmtLogHTML(cRg)} ${SYM.Q}`;
-    $('btn-rep-rg').disabled = s.rgFlowLv >= 12 || s.logQ < cRg;
+    const rgCap = getRgFlowCap();
+    const cRg = getRgFlowCostLog();
+    setText($('lv-rg'), `Lv.${s.rgFlowLv}/${rgCap}`);
+    setHTML($('cost-rg'), s.rgFlowLv >= rgCap ? '满' : `${fmtLogHTML(cRg)} ${SYM.Q}`);
+    $('btn-rep-rg').disabled = s.rgFlowLv >= rgCap || s.logQ + 1e-12 < cRg;
   }
   $('dot-sm').classList.toggle('show', anySm);
 
@@ -411,14 +422,16 @@ export function updateUI() {
       const btnCol = $('btn-trigger-collision');
       btnCol.disabled = !ready; btnCol.textContent = ready ? '触发碰撞' : '充能中';
     }
-    const cBt = Math.log10(2) + s.bTensionLv * Math.log10(3.3);
-    $('lv-btens').textContent = `Lv.${s.bTensionLv}`;
-    $('cost-btens').innerHTML = `${fmtLogHTML(cBt)} ${SYM.B}`;
-    $('btn-rep-btens').disabled = s.logB < cBt;
-    const cGp = Math.log10(5) + s.gPumpLv * Math.log10(4.0);
-    $('lv-gpump').textContent = `Lv.${s.gPumpLv}`;
-    $('cost-gpump').innerHTML = `${fmtLogHTML(cGp)} ${SYM.B}`;
-    $('btn-rep-gpump').disabled = s.logB < cGp;
+    const btCap = getBTensionCap();
+    const cBt = getBTensionCostLog();
+    setText($('lv-btens'), `Lv.${s.bTensionLv}/${btCap}`);
+    setHTML($('cost-btens'), s.bTensionLv >= btCap ? '上限' : `${fmtLogHTML(cBt)} ${SYM.B}`);
+    $('btn-rep-btens').disabled = s.bTensionLv >= btCap || s.logB + 1e-12 < cBt;
+    const gpCap = getGPumpCap();
+    const cGp = getGPumpCostLog();
+    setText($('lv-gpump'), `Lv.${s.gPumpLv}/${gpCap}`);
+    setHTML($('cost-gpump'), s.gPumpLv >= gpCap ? '上限' : `${fmtLogHTML(cGp)} ${SYM.B}`);
+    $('btn-rep-gpump').disabled = s.gPumpLv >= gpCap || s.logB + 1e-12 < cGp;
   }
   $('dot-brane').classList.toggle('show', anyB);
 
@@ -442,11 +455,12 @@ export function updateUI() {
     $('btn-h21-inc').disabled = used >= tot || s.activeChallenge === 11;
     $('flux-stab-lbl').textContent = `稳定度 ${getFluxStability().toFixed(2)}`;
     $('flux-slider').disabled = s.activeChallenge === 10;
-    const cTopo = Math.log10(2) + s.topoAmpLv * Math.log10(3.8);
-    $('lv-topo').textContent = `Lv.${s.topoAmpLv}`;
-    $('cost-topo').innerHTML = `${fmtLogHTML(cTopo)} ${SYM.T}`;
-    $('btn-rep-topo').disabled = s.logT < cTopo;
-    if (s.logT >= cTopo) anyCy = true;
+    const topoCap = getTopoAmpCap();
+    const cTopo = getTopoAmpCostLog();
+    setText($('lv-topo'), `Lv.${s.topoAmpLv}/${topoCap}`);
+    setHTML($('cost-topo'), s.topoAmpLv >= topoCap ? '上限' : `${fmtLogHTML(cTopo)} ${SYM.T}`);
+    $('btn-rep-topo').disabled = s.topoAmpLv >= topoCap || s.logT + 1e-12 < cTopo;
+    if (s.topoAmpLv < topoCap && s.logT + 1e-12 >= cTopo) anyCy = true;
     $('man-count-lbl').textContent = `${getUnlockedManifoldCount()} / 5`;
     MANIFOLD_SPECS.forEach((m) => {
       const btn = $(`man-btn-${m.id}`), unl = s.compactCount >= m.reqCy;
@@ -475,10 +489,11 @@ export function updateUI() {
     $('btn-t-dual').disabled = s.logRadius < 3.0;
     $('btn-s-dual').disabled = s.gs < 1.5;
     if (s.logRadius >= 6.0 || s.gs >= 2.0) anyDual = true;
-    $('u-status').innerHTML = s.uBurstTimer > 0
-      ? `U-对偶爆发中（×316 · ${Math.ceil(s.uBurstTimer)}s）· 核心 ${s.uCores}`
+    const ucCap = getUCoreCap();
+    setHTML($('u-status'), s.uBurstTimer > 0
+      ? `U-对偶爆发中（×316 · ${Math.ceil(s.uBurstTimer)}s）· 核心 ${s.uCores}/${ucCap}`
       : (s.tFlipWindow > 0 ? `合流窗开启（${Math.ceil(s.tFlipWindow)}s 内触发强耦合 S-对偶）`
-        : `缠绕 ${fmtMultHTML(s.logWinding)} · 核心 ${s.uCores}（${fmtMultHTML(s.uCores * Math.log10(3.5))}）`);
+        : `缠绕 ${fmtMultHTML(s.logWinding)} · 核心 ${s.uCores}/${ucCap}（${fmtMultHTML(s.uCores * Math.log10(2.5))}）`));
     $('dual-hud-right').textContent = s.uBurstTimer > 0 ? `U-爆发 ${Math.ceil(s.uBurstTimer)}s` : (s.tFlipWindow > 0 ? `合流窗 ${Math.ceil(s.tFlipWindow)}s` : '待机');
     $('ss-count-lbl').textContent = `${getTotalSSTiers()} / 15`;
     SUPERSTRING_THEORIES.forEach((th) => {

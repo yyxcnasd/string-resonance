@@ -14,9 +14,9 @@ import { fx, addLog, showToast, playWarp, flashRow } from '../ui/effects.js';
 import { emitEnergyArc, emitScreenWave } from '../render/fxOverlay.js';
 import {
   getMaxResonance, getWorldsheetCount, isBraneUnlocked,
-  getCurrentEpsLog, getClickGainLog, getGenCostLog, getDimBoostReq,
-  getQGainLog, getBGainLog, getTGainLog, getGravitonRateLog,
-  getCollisionPeriod, isGenUnlocked, getDecayGainLog, isAchRowDone,
+  getCurrentEpsLog, getClickGainLog, getGenCostLog, getDimBoostReq, getDimBoostCap,
+  getQGainLog, getBGainLog, getTGainLog, getGravitonRateLog, getTickspeedCostLog,
+  getCollisionPeriod, isGenUnlocked, getDecayGainLog, isAchRowDone, getUCoreCap,
 } from './formulas.js';
 
 export const isSweetWindow = () =>
@@ -245,7 +245,7 @@ export function buyTickspeed(maxMode = false, quiet = false) {
   let boughtAny = false;
   const limit = maxMode ? 25 : 1;
   for (let i = 0; i < limit; i++) {
-    const cost = 2.8 + s.tickspeedBought * 1.08 + 0.012 * s.tickspeedBought * s.tickspeedBought;
+    const cost = getTickspeedCostLog();
     if (s.logEp + 1e-12 >= cost) {
       s.logEp = logSub(s.logEp, cost);
       s.tickspeedBought += 1;
@@ -267,13 +267,13 @@ export function resetT0(keepDimBoost = false) {
 
 export function doDimBoost() {
   const s = store.state;
-  if (s.genBought[3] < getDimBoostReq()) return;
+  if (s.dimBoosts >= getDimBoostCap() || s.genBought[3] < getDimBoostReq()) return;
   s.dimBoosts += 1;
   resetT0(true);
   playWarpChord();
   emitScreenWave(window.innerWidth * 0.5, window.innerHeight * 0.4, true, true);
   playWarp('HARMONIC SHIFT', `激发态跃迁 · 第 ${s.dimBoosts} 层`);
-  addLog(`激发态跃迁至第 ${s.dimBoosts} 层，全阶产率 ×2.15。`);
+  addLog(`激发态跃迁至第 ${s.dimBoosts} 层，全阶产率 ×2.00。`);
 }
 
 export function doCondense() {
@@ -350,12 +350,17 @@ export function doSDuality() {
   fx.dualFlash = 1.0;
   if (s.tFlipWindow > 0 && s.gs >= 2.0) {
     s.uBurstTimer = 45;
-    s.uCores += 1;
     s.tFlipWindow = 0;
+    const cap = getUCoreCap();
+    if (s.uCores < cap) {
+      s.uCores += 1;
+      addLog(`U-对偶爆发（×316），凝结第 ${s.uCores}/${cap} 枚对偶核心。`);
+    } else {
+      addLog(`U-对偶爆发（×316）；对偶核心已达当前上限 ${cap}，通关超弦挑战可拓展。`);
+    }
     playWarpChord();
     emitScreenWave(window.innerWidth * 0.5, window.innerHeight * 0.4, true, true);
     playWarp('U-DUALITY', '超对称合流爆发');
-    addLog(`U-对偶爆发（×316），凝结第 ${s.uCores} 枚对偶核心。`);
   } else {
     playChime([330, 493.88, 659.25]);
     addLog('S-对偶翻转完成，耦合回归弱耦合区。');
