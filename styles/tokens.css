@@ -1,0 +1,128 @@
+/* ==========================================================================
+   振弦纪 · 设计令牌与排印系统
+   美学基准：A Dark Room（小黑屋）的克制留白 + 精密单色观测台
+   仅保留一枚手术刀式的暖钨金信号色，其余一律回归纯粹黑白灰与细线。
+   ========================================================================== */
+
+:root {
+  --font-serif: 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', 'STSong', Georgia, serif;
+  --font-sans: 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  --radius: 2px;
+  --space-unit: 8px;
+}
+
+/* 默认：哑光黑曜石（极简深色，无蓝紫赛博泛光） */
+[data-theme="dark"] {
+  --bg: #0B0B0C;
+  --bg-subtle: #111113;
+  --stage-bg: #080809;
+  --ink: #ECEAE4;
+  --ink-2: #A09F9A;
+  --ink-3: #6C6B66;
+  --line: #232326;
+  --line-strong: #4A4A4F;
+  --line-ink: #ECEAE4;
+  --accent: #E2A856;          /* 唯一信号色：钨丝琥珀 */
+  --accent-dim: rgba(226, 168, 86, 0.14);
+  --ok: #9BC4A6;              /* 极克制的灰绿完成态 */
+  --ok-dim: rgba(155, 196, 166, 0.10);
+  --danger: #D98282;          /* 克制的暗绯挑战态 */
+  --danger-dim: rgba(217, 130, 130, 0.09);
+  --btn-inv-bg: #ECEAE4;
+  --btn-inv-fg: #0B0B0C;
+  --overlay-bg: rgba(11, 11, 12, 0.88);
+  --canvas-ink: #ECEAE4;
+  --canvas-muted: #55555A;
+  --canvas-accent: #E2A856;
+  --canvas-ok: #9BC4A6;
+}
+
+/* 浅色：档案纸张 */
+[data-theme="light"] {
+  --bg: #F6F5F0;
+  --bg-subtle: #ECEAE3;
+  --stage-bg: #EFECE5;
+  --ink: #171716;
+  --ink-2: #55544F;
+  --ink-3: #8C8B84;
+  --line: #DFDDD6;
+  --line-strong: #9E9C94;
+  --line-ink: #171716;
+  --accent: #A26012;
+  --accent-dim: rgba(162, 96, 18, 0.10);
+  --ok: #2F6F4E;
+  --ok-dim: rgba(47, 111, 78, 0.08);
+  --danger: #A63A3A;
+  --danger-dim: rgba(166, 58, 58, 0.07);
+  --btn-inv-bg: #171716;
+  --btn-inv-fg: #F6F5F0;
+  --overlay-bg: rgba(246, 245, 240, 0.92);
+  --canvas-ink: #171716;
+  --canvas-muted: #B6B3AA;
+  --canvas-accent: #A26012;
+  --canvas-ok: #2F6F4E;
+}
+
+/* 科学记数法与数学公式排印（TeX 光学基线对齐） */
+.num-sci {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+.num-mul {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 0.84em;
+  opacity: 0.58;
+  margin: 0 0.18em;
+}
+.num-base {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.num-exp {
+  font-family: var(--font-mono);
+  font-size: 0.68em;
+  font-weight: 500;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+  top: -0.46em;
+  margin-left: 0.06em;
+  letter-spacing: -0.02em;
+}
+
+.math-var {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 500;
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+}
+.math-up {
+  font-family: var(--font-serif);
+  font-style: normal;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.math-var sub, .math-var sup,
+.math-up sub, .math-up sup {
+  font-style: normal;
+  font-family: var(--font-sans);
+  font-size: 0.68em;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+  font-weight: 500;
+}
+.math-var sub, .math-up sub { bottom: -0.24em; margin-left: 0.05em; }
+.math-var sup, .math-up sup { top: -0.42em; margin-left: 0.05em; }
+.math-eq {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-2);
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--line);
+  margin-bottom: 14px;
+  letter-spacing: 0.01em;
+}
