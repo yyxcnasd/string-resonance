@@ -9,6 +9,7 @@ import { drawTesseract } from './canvas.js';
 
 export function renderEraStages(canvases, dtReal, t, pal) {
   const s = store.state;
+  const isDark = s.theme !== 'light';
 
   // T2 D-膜开弦投影
   if (canvases.brane && canvases.braneCtx && s.t2Unlocked) {
@@ -91,9 +92,10 @@ export function renderEraStages(canvases, dtReal, t, pal) {
       c.restore();
 
       c.save();
+      if (isDark) c.globalCompositeOperation = 'lighter';
       c.strokeStyle = res3 ? pal.accent : pal.ink;
       c.globalAlpha = res3 ? 0.85 : 0.62;
-      c.lineWidth = res3 ? 1.2 : 0.9;
+      c.lineWidth = res3 ? 1.4 : 0.95;
       for (let k = 0; k < n; k++) {
         c.beginPath();
         for (let i = 0; i <= 56; i++) {

@@ -8,6 +8,7 @@ import { tickLogic } from './game/engine.js';
 import { fitCanvas, getPalette } from './render/canvas.js';
 import { renderStringStage } from './render/stringStage.js';
 import { renderEraStages } from './render/eraStages.js';
+import { initFxOverlay, renderFxOverlay } from './render/fxOverlay.js';
 import { buildStaticDOM, bindEvents } from './ui/dom.js';
 import { applyTheme, updateUI } from './ui/view.js';
 import { logEntries, addLog } from './ui/effects.js';
@@ -38,6 +39,7 @@ function init() {
 
   buildStaticDOM();
   bindEvents(resizeAll);
+  initFxOverlay();
   resizeAll();
   window.addEventListener('resize', resizeAll);
 
@@ -64,6 +66,7 @@ function init() {
     const pal = getPalette();
     renderStringStage(stage, stringCtx, dtReal, geoTime, pal);
     renderEraStages(eraCanvases, dtReal, geoTime, pal);
+    renderFxOverlay(dtReal);
 
     uiAccum += dtReal;
     if (uiAccum >= 0.1) { updateUI(); uiAccum = 0; }

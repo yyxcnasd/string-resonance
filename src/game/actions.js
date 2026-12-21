@@ -11,6 +11,7 @@ import {
 } from '../core/state.js';
 import { playPluck, playTick, playChime, playWarpChord, playAnomalyPing } from '../core/audio.js';
 import { fx, addLog, showToast, playWarp, flashRow } from '../ui/effects.js';
+import { emitEnergyArc, emitScreenWave } from '../render/fxOverlay.js';
 import {
   getMaxResonance, getWorldsheetCount, isBraneUnlocked,
   getCurrentEpsLog, getClickGainLog, getGenCostLog, getDimBoostReq,
@@ -54,10 +55,16 @@ export function collectAnomaly() {
   s.anomaliesCaught += 1;
   playAnomalyPing(true);
   fx.ripples.push({ x, y, r: 6, alpha: 1.0, accent: true, double: true });
-  for (let i = 0; i < 12; i++) {
-    const a = (Math.PI * 2 * i) / 12 + Math.random() * 0.2;
-    const v = 42 + Math.random() * 75;
-    fx.sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, alpha: 1.0, life: 0.6 });
+  fx.flare = 1.0;
+  if (!s.reduceMotion) fx.hitstop = 0.032;
+  emitScreenWave(undefined, undefined, true, false);
+  for (let i = 0; i < 18; i++) {
+    const a = (Math.PI * 2 * i) / 18 + Math.random() * 0.2;
+    const v = 90 + Math.random() * 190;
+    fx.sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, alpha: 1.0, life: 0.62, white: i % 3 === 0 });
+  }
+  for (let i = 0; i < 8; i++) {
+    fx.streaks.push({ x, y, ang: (i / 8) * Math.PI * 2 + Math.random() * 0.2, r: 10, len: 18 + Math.random() * 20, speed: 340, alpha: 0.9, accent: true });
   }
   if (kind === 'ep_burst') {
     const eps = getCurrentEpsLog();
@@ -110,7 +117,11 @@ export function pluckString(cx, cy, forceSweet = false) {
       if (s.odCharge >= 100) triggerOverdrive();
     }
     fx.flash = 1.0;
-    if (!s.reduceMotion) fx.shake = Math.min(3.8, fx.shake + 1.6);
+    fx.flare = Math.min(1.0, 0.58 + s.combo * 0.06);
+    if (!s.reduceMotion) {
+      fx.shake = Math.min(6.0, fx.shake + 2.2 + Math.min(2.2, s.combo * 0.25));
+      if (s.combo >= 3) fx.hitstop = 0.022;
+    }
   } else {
     s.resDecayTimer = 0;
     s.combo = 0;
@@ -121,18 +132,34 @@ export function pluckString(cx, cy, forceSweet = false) {
     }
   }
   s.pluckCount += 1;
-  fx.waveAmp = Math.min(1.05, fx.waveAmp + (sweet ? 0.62 : 0.30));
+  fx.waveAmp = Math.min(1.12, fx.waveAmp + (sweet ? 0.68 : 0.34));
+
+  // 在点击位置注入左右双向反射行波脉冲！
+  const stageEl = document.getElementById('canvas-stage');
+  const sw = stageEl?.clientWidth || 640;
+  const u0 = Math.max(0.06, Math.min(0.94, (cx - 24) / Math.max(100, sw - 48)));
+  const pAmp = sweet ? 0.85 : 0.42;
+  fx.pulses.push({ u: u0, dir: 1, speed: 1.55, amp: pAmp, bounces: 2 });
+  fx.pulses.push({ u: u0, dir: -1, speed: 1.55, amp: pAmp, bounces: 2 });
+
   const gain = getClickGainLog(sweet);
   s.logEp = logAdd(s.logEp, gain);
   if (s.activeChallenge === -1 && s.logEp > s.logBestEp) s.logBestEp = s.logEp;
   playPluck(s.resLevel, sweet, s.combo);
-  fx.ripples.push({ x: cx, y: cy, r: 5, alpha: sweet ? 0.85 : 0.52, accent: sweet, double: sweet });
-  const cnt = sweet ? 7 : 2;
+  fx.ripples.push({ x: cx, y: cy, r: 5, alpha: sweet ? 0.92 : 0.56, accent: sweet, double: sweet });
+  const cnt = sweet ? Math.min(26, 12 + s.combo * 2) : 5;
   for (let i = 0; i < cnt; i++) {
     const a = Math.random() * Math.PI * 2;
-    const v = sweet ? 36 + Math.random() * 68 : 20 + Math.random() * 28;
-    fx.sparks.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, alpha: 1.0, life: sweet ? 0.52 : 0.30 });
+    const v = sweet ? 85 + Math.random() * 210 : 40 + Math.random() * 75;
+    fx.sparks.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, alpha: 1.0, life: sweet ? 0.52 : 0.32, white: sweet && i % 3 === 0 });
   }
+  if (sweet && s.combo >= 2) {
+    const sc = Math.min(10, 4 + s.combo);
+    for (let i = 0; i < sc; i++) {
+      fx.streaks.push({ x: cx, y: cy, ang: (i / sc) * Math.PI * 2 + Math.random() * 0.2, r: 12, len: 14 + Math.random() * 22, speed: 360 + Math.random() * 140, alpha: 0.85, accent: i % 2 === 0 });
+    }
+  }
+  if (sweet && s.combo > 0 && s.combo % 5 === 0) emitScreenWave(undefined, undefined, true, false);
   const label = sweet
     ? (s.combo >= 3 ? `+${fmtLog(gain)} ×3 · ${s.combo}` : `+${fmtLog(gain)} ×3`)
     : `+${fmtLog(gain)}`;
@@ -144,9 +171,11 @@ export function triggerOverdrive() {
   if (s.odCharge < 100 || s.odTimer > 0) return;
   s.odCharge = 0;
   s.odTimer = 12;
-  fx.waveAmp = 1.08;
+  fx.waveAmp = 1.15;
   fx.flash = 1.0;
-  if (!s.reduceMotion) fx.shake = 3.2;
+  fx.flare = 1.0;
+  if (!s.reduceMotion) { fx.shake = 5.2; fx.hitstop = 0.04; }
+  emitScreenWave(undefined, undefined, true, true);
   playWarpChord();
   addLog('泛音过载：全阶与拨弦产出 ×4（12 秒）。');
 }
@@ -203,7 +232,9 @@ export function buyGen(idx, mode = '1', quiet = false) {
   }
   if (boughtAny && !quiet) {
     playTick();
-    fx.waveAmp = Math.min(1.0, fx.waveAmp + 0.06);
+    fx.waveAmp = Math.min(1.05, fx.waveAmp + 0.12);
+    fx.pulses.push({ u: 0.12 + Math.random() * 0.76, dir: Math.random() > 0.5 ? 1 : -1, speed: 1.8, amp: 0.36, bounces: 1 });
+    emitEnergyArc(document.getElementById(`gen-buy-${idx}`), idx >= 3);
     flashRow(idx);
   }
   return boughtAny;
@@ -240,6 +271,7 @@ export function doDimBoost() {
   s.dimBoosts += 1;
   resetT0(true);
   playWarpChord();
+  emitScreenWave(window.innerWidth * 0.5, window.innerHeight * 0.4, true, true);
   playWarp('HARMONIC SHIFT', `激发态跃迁 · 第 ${s.dimBoosts} 层`);
   addLog(`激发态跃迁至第 ${s.dimBoosts} 层，全阶产率 ×2.15。`);
 }
@@ -254,6 +286,7 @@ export function doCondense() {
   s.condenseCount += 1;
   resetT0(false);
   playWarpChord();
+  emitScreenWave(window.innerWidth * 0.5, window.innerHeight * 0.4, true, true);
   playWarp('PARTICLE CONDENSATION', '粒子凝聚');
   addLog(`弦振动坍缩为粒子，凝结 ${fmtLogHTML(gain)} ${SYM.Q}。`);
 }
@@ -270,6 +303,7 @@ export function doBraneAnchor() {
   s.logQ = s.smUnlocked.includes('t') && s.logQ > 0 ? Math.max(0, s.logQ - 0.6) : NEG_INF;
   s.qcdAmpLv = 0; s.harmonicOdLv = 0; s.rgFlowLv = 0;
   playWarpChord();
+  emitScreenWave(window.innerWidth * 0.5, window.innerHeight * 0.4, true, true);
   playWarp('D-BRANE ANCHORING', 'D-膜锚定');
   addLog(`开弦端点锚定于 D-膜，收获 ${fmtLogHTML(gain)} ${SYM.B}。`);
 }
@@ -286,6 +320,7 @@ export function doCompactify() {
   s.logQ = NEG_INF; s.logB = NEG_INF; s.logGraviton = NEG_INF; s.logHolo = NEG_INF;
   s.bTensionLv = 0; s.gPumpLv = 0;
   playWarpChord();
+  emitScreenWave(window.innerWidth * 0.5, window.innerHeight * 0.4, true, true);
   playWarp('COMPACTIFICATION', '六维紧致化');
   addLog(`六维空间卷曲紧致化，凝结 ${fmtLogHTML(gain)} ${SYM.T}。`);
 }
@@ -318,6 +353,7 @@ export function doSDuality() {
     s.uCores += 1;
     s.tFlipWindow = 0;
     playWarpChord();
+    emitScreenWave(window.innerWidth * 0.5, window.innerHeight * 0.4, true, true);
     playWarp('U-DUALITY', '超对称合流爆发');
     addLog(`U-对偶爆发（×316），凝结第 ${s.uCores} 枚对偶核心。`);
   } else {
@@ -370,6 +406,7 @@ export function doCosmicAscension() {
   };
   store.state = Object.assign(createFreshState(), keep);
   playWarpChord();
+  emitScreenWave(window.innerWidth * 0.5, window.innerHeight * 0.4, true, true);
   playWarp('OBSERVER ASCENSION', `观测者飞升 · 第 ${keep.ascensions} 周目`);
   addLog(`观测者飞升完成——第 ${keep.ascensions} 周目，永久 10<sup>${keep.ascensions}</sup>×。`);
 }
