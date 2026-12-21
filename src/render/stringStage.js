@@ -309,7 +309,7 @@ export function renderStringStage(stage, ctx, dtReal, t, pal) {
     ctx.font = '500 10px "JetBrains Mono", monospace';
     ctx.textAlign = 'center';
     ctx.fillStyle = pal.accent;
-    ctx.fillText('◇ F', a.x, a.y - r - 9);
+    ctx.fillText(window.matchMedia?.('(pointer: coarse)').matches ? '◇' : '◇ F', a.x, a.y - r - 9);
     ctx.restore();
   }
 

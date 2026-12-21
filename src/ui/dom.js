@@ -179,8 +179,13 @@ export function bindEvents(onResize) {
     if (e.currentTarget.dataset.targetTab) switchTab(e.currentTarget.dataset.targetTab, onResize);
   });
 
-  // 弦室交互
+  // 弦室交互（仅鼠标显示瞄准细线，触控端加大涨落点击热区）
+  const isCoarse = window.matchMedia?.('(pointer: coarse)').matches;
+  const hintEl = $('stage-hint');
+  if (hintEl && isCoarse) hintEl.textContent = '轻触弦面拨弦 · 在琥珀相位弧内击中 ×3';
+
   stage.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
     const rect = stage.getBoundingClientRect();
     fx.cursorX = e.clientX - rect.left;
     fx.cursorY = e.clientY - rect.top;
@@ -189,10 +194,12 @@ export function bindEvents(onResize) {
   stage.addEventListener('pointerdown', (e) => {
     const rect = stage.getBoundingClientRect();
     const px = e.clientX - rect.left, py = e.clientY - rect.top;
-    if (fx.anomaly && Math.hypot(px - fx.anomaly.x, py - fx.anomaly.y) <= 28) collectAnomaly();
+    const hitR = e.pointerType === 'touch' ? 42 : 28;
+    if (fx.anomaly && Math.hypot(px - fx.anomaly.x, py - fx.anomaly.y) <= hitR) collectAnomaly();
     else pluckString(px, py);
     updateUI();
   });
+  window.addEventListener('orientationchange', () => setTimeout(() => onResize && onResize(), 120));
 
   // 键盘快捷键
   window.addEventListener('keydown', (e) => {

@@ -21,9 +21,12 @@ import {
 import { getNextObjective } from '../game/objectives.js';
 
 const $ = (id) => document.getElementById(id);
+const IS_TOUCH = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
 
 export function applyTheme() {
   const s = store.state;
+  const tc = document.querySelector('meta[name="theme-color"]');
+  if (tc) tc.setAttribute('content', s.theme === 'light' ? '#F6F5F0' : '#0B0B0C');
   document.documentElement.setAttribute('data-theme', s.theme === 'light' ? 'light' : 'dark');
   $('btn-theme').textContent = s.theme === 'light' ? '深色' : '浅色';
   document.body.classList.toggle('reduce-motion', !!s.reduceMotion);
@@ -147,7 +150,7 @@ export function updateUI() {
     btn.classList.toggle('on', activeDur > 0);
     btn.textContent = activeDur > 0
       ? `${sp.name} ${Math.ceil(activeDur)}s`
-      : cd > 0 ? `${sp.name} ${Math.ceil(cd)}s` : `${sp.name} [${sp.key}]`;
+      : cd > 0 ? `${sp.name} ${Math.ceil(cd)}s` : (IS_TOUCH ? sp.name : `${sp.name} [${sp.key}]`);
   });
 
   // 转生栈
