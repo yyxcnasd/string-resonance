@@ -133,7 +133,7 @@ export function tickLogic(dtReal) {
     const gRate = getGravitonRateLog();
     if (gRate > NEG_INF / 2) s.logGraviton = logAdd(s.logGraviton, gRate + logDt);
     if (s.logGraviton > 0) {
-      let holoRate = 0.56 * s.logGraviton;
+      let holoRate = 0.86 * s.logGraviton;
       if (s.t3Unlocked && s.activeManifold === 2) holoRate += Math.log10(2.0);
       s.logHolo = logAdd(s.logHolo, holoRate + logDt);
     }
@@ -157,8 +157,8 @@ export function tickLogic(dtReal) {
 
   // T4 对偶演化
   if (s.t4Unlocked) {
-    s.logRadius += (s.logRadius > 6 ? 0.018 * 0.35 : 0.036) * dt;
-    s.gs = Math.min(20, s.gs + (s.activeChallenge === 22 ? 0.060 : 0.012) * dt);
+    s.logRadius += (s.logRadius > 6 ? 0.022 * 0.45 : 0.045) * dt;
+    s.gs = Math.min(20, s.gs + (s.activeChallenge === 22 ? 0.060 : 0.014) * dt);
     if (s.tFlipWindow > 0) s.tFlipWindow = Math.max(0, s.tFlipWindow - dtReal);
     if (s.uBurstTimer > 0) s.uBurstTimer = Math.max(0, s.uBurstTimer - dtReal);
     if (s.ssTiers[2] >= 3 && s.logRadius >= 6.5 && s.gs >= 3.0) {
@@ -170,7 +170,7 @@ export function tickLogic(dtReal) {
   // T5 景观子宇宙
   if (s.t5Unlocked) {
     const pMult = (s.mProtocols[0] ? 1.35 : 1.0) * (s.mProtocols[1] ? 1.45 : 1.0);
-    const baseGrowth = (0.14 + 0.04 * Math.max(0, s.logTotalM)) * pMult;
+    const baseGrowth = (0.32 + 0.08 * Math.max(0, s.logTotalM)) * pMult;
     for (let i = 0; i < 4; i++) {
       s.uniLogEp[i] += baseGrowth * FLUX_SEEDS[s.uniSeeds[i]].mult * dt;
     }

@@ -17,8 +17,8 @@ export function getNextObjective() {
     const p = s.logEp <= NEG_INF / 2 ? 0 : Math.min(1, Math.pow(10, s.logEp - 1));
     return { html: `购入首根 D1 振弦（10 ${SYM.Ep}）`, pct: p * 100, tab: 'tab-gen' };
   }
-  if (s.logBestEp < 2.2 && s.tickspeedBought === 0) {
-    return { html: `累积能量解锁弦频加速（160 ${SYM.Ep}）`, pct: Math.max(0, Math.min(100, (s.logBestEp / 2.2) * 100)), tab: 'tab-gen' };
+  if (s.logBestEp < 2.6 && s.tickspeedBought === 0) {
+    return { html: `累积能量解锁弦频加速（400 ${SYM.Ep}）`, pct: Math.max(0, Math.min(100, (s.logBestEp / 2.6) * 100)), tab: 'tab-gen' };
   }
   if (s.logBestEp < 3 && getWorldsheetCount() === 0) {
     return { html: `开启世界面与泛音过载（${pow10HTML(3)} ${SYM.Ep}）`, pct: Math.max(0, Math.min(100, (s.logBestEp / 3) * 100)), tab: 'tab-gen' };

@@ -87,7 +87,7 @@ export function getTickspeedLog() {
 
 export const getTickspeedCostLog = () => {
   const n = store.state.tickspeedBought;
-  return 2.8 + n * 1.12 + 0.018 * n * n;
+  return 2.6 + n * 1.08 + 0.018 * n * n;
 };
 
 /* ---------- 随进度递增的能力上限与超线性（二次）造价曲线 ---------- */
@@ -138,7 +138,7 @@ export function getTopoAmpCap() {
   return 5 + s.topoChallengesDone.length * 3 + Math.max(0, getUnlockedManifoldCount() - 1) * 2 + (s.t4Unlocked ? 6 : 0);
 }
 export const getTopoAmpCostLog = (lv = store.state.topoAmpLv) =>
-  Math.log10(2) + lv * 0.70 + 0.065 * lv * lv;
+  Math.log10(2) + lv * 0.72 + 0.068 * lv * lv;
 
 export function getUCoreCap() {
   const s = store.state;
@@ -185,19 +185,19 @@ export function getAllTierMultLog() {
   if (s.t3Unlocked) {
     const { h11 } = getEffectiveHodge();
     const stab = getFluxStability();
-    const manScale = 1 + 0.15 * getUnlockedManifoldCount();
-    lm += logSoftcap(h11 * 0.40 * stab * manScale, 20.0, 0.55);
+    const manScale = 1 + 0.12 * getUnlockedManifoldCount();
+    lm += logSoftcap(h11 * 0.34 * stab * manScale, 18.0, 0.52);
     if (isThreeGenResonance()) lm += Math.log10(s.activeManifold === 3 ? 81 : 27);
     else if (s.ssTiers[1] >= 3) lm += Math.log10(1 + 2 * Math.abs(s.h11 - s.h21));
-    lm += s.topoAmpLv * Math.log10(2.50);
-    lm += s.topoChallengesDone.length * 0.95;
+    lm += s.topoAmpLv * Math.log10(2.20);
+    lm += s.topoChallengesDone.length * Math.log10(6.0);
   }
 
   if (s.t4Unlocked) {
     lm += s.logWinding;
-    if (s.logSD > 0) lm += logSoftcap(0.40 * s.logSD, 14.0, 0.50);
-    lm += s.uCores * Math.log10(2.50);
-    if (s.uBurstTimer > 0) lm += 2.5;
+    if (s.logSD > 0) lm += logSoftcap(0.45 * s.logSD, 18.0, 0.50);
+    lm += s.uCores * Math.log10(2.80);
+    if (s.uBurstTimer > 0) lm += 2.6;
     if (s.gs > 2.0) lm -= 1.5 * Math.log10(s.gs / 2.0);
   }
 
@@ -290,9 +290,9 @@ export function getCurrentEpsLog() {
   const { lm, exp } = getD1ExtraMultAndExp();
   let raw = (s.logGenAmt[0] + Math.log10(GEN_SPECS[0].baseProd) + getGenMultLog(0) + lm) * exp;
   if (!s.t2Unlocked) raw = logSoftcap(raw, 37.0, 0.25);
-  else if (!s.t3Unlocked) raw = logSoftcap(raw, 102.0, 0.26);
-  else if (!s.t4Unlocked) raw = logSoftcap(raw, 308.0, 0.30);
-  else raw = logSoftcap(raw, 350.0, Math.min(0.95, 0.36 + 0.07 * s.sugraCap));
+  else if (!s.t3Unlocked) raw = logSoftcap(raw, 96.0, 0.22);
+  else if (!s.t4Unlocked) raw = logSoftcap(raw, 308.0, 0.28);
+  else raw = logSoftcap(raw, 340.0, Math.min(0.95, 0.48 + 0.07 * s.sugraCap));
   return raw;
 }
 
@@ -326,8 +326,8 @@ export function getComplexBonusLog() {
 export function getQGainLog() {
   const s = store.state;
   if (s.logEp < 12.0) return NEG_INF;
-  const qExp = 0.21 + 0.02 * s.sugraQ;
-  let lq = qExp * (s.logEp - 12.0) + Math.log10(1.6);
+  const qExp = 0.235 + 0.02 * s.sugraQ;
+  let lq = qExp * (s.logEp - 12.0) + Math.log10(2.4);
   if (hasSM('c')) lq += Math.log10(1.9);
   if (hasSM('tau')) lq += Math.log10(2.3);
   if (isBraneUnlocked(1) && s.braneAlloc[1] > 0) lq += s.braneAlloc[1] * Math.log10(2.6);
@@ -344,7 +344,7 @@ export const canBraneAnchor = () => {
 export function getBGainLog() {
   if (!canBraneAnchor()) return NEG_INF;
   const s = store.state;
-  let lb = 0.044 * Math.max(0, s.logEp - 35.0) + 0.19 * Math.max(0, s.logQ - 6.0) + 0.28;
+  let lb = 0.044 * Math.max(0, s.logEp - 35.0) + 0.19 * Math.max(0, s.logQ - 6.0) + 0.32;
   lb += getComplexBonusLog() * 0.7;
   if (isAchRowDone(2)) lb += Math.log10(1.3);
   return lb;
@@ -391,8 +391,8 @@ export function isGenUnlocked(idx) {
 export function getDecayGainLog() {
   const s = store.state;
   const avgLog = s.uniLogEp.reduce((a, b) => a + b, 0) / 4;
-  if (avgLog < 150) return NEG_INF;
-  let gain = 0.020 * (avgLog - 100) + (s.mProtocols[0] ? 1.0 : 0) + (s.mProtocols[1] ? 1.5 : 0);
+  if (avgLog < 140) return NEG_INF;
+  let gain = 0.025 * (avgLog - 100) + (s.mProtocols[0] ? 1.0 : 0) + (s.mProtocols[1] ? 1.5 : 0);
   if (isAchRowDone(5)) gain += Math.log10(1.3);
   return gain;
 }

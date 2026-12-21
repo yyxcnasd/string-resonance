@@ -328,7 +328,7 @@ export function doCompactify() {
 export function doTDuality() {
   const s = store.state;
   if (s.logRadius < 3.0) return;
-  const pow = 2.5 + 0.25 * s.sugraT;
+  const pow = 3.2 + 0.30 * s.sugraT;
   const wGain = pow * Math.log10(Math.max(1, s.logRadius - 2.0));
   s.logWinding = Math.max(s.logWinding, wGain);
   const sdGain = wGain * 0.8 + (isAchRowDone(4) ? Math.log10(1.3) : 0);
@@ -354,9 +354,9 @@ export function doSDuality() {
     const cap = getUCoreCap();
     if (s.uCores < cap) {
       s.uCores += 1;
-      addLog(`U-对偶爆发（×316），凝结第 ${s.uCores}/${cap} 枚对偶核心。`);
+      addLog(`U-对偶爆发（×398），凝结第 ${s.uCores}/${cap} 枚对偶核心。`);
     } else {
-      addLog(`U-对偶爆发（×316）；对偶核心已达当前上限 ${cap}，通关超弦挑战可拓展。`);
+      addLog(`U-对偶爆发（×398）；对偶核心已达当前上限 ${cap}，通关超弦挑战可拓展。`);
     }
     playWarpChord();
     emitScreenWave(window.innerWidth * 0.5, window.innerHeight * 0.4, true, true);
@@ -430,7 +430,7 @@ export function triggerCollision(auto = false) {
     if (gRate > NEG_INF / 2) s.logGraviton = logAdd(s.logGraviton, gRate + Math.log10(300 * 4 * eff));
     addLog(auto ? '膜碰撞自动结算：引力洪流。' : '膜碰撞触发：引力洪流。');
   } else {
-    if (s.logGraviton > 0) s.logHolo = logAdd(s.logHolo, 0.56 * s.logGraviton + Math.log10(600 * eff));
+    if (s.logGraviton > 0) s.logHolo = logAdd(s.logHolo, 0.86 * s.logGraviton + Math.log10(600 * eff));
     addLog(auto ? '膜碰撞自动结算：全息脉冲。' : '膜碰撞触发：全息脉冲。');
   }
   s.collisionTimer = 0;
@@ -452,7 +452,7 @@ export function finishOrAbortChallenge(complete) {
     if (complete && s.logEp >= tc.targetLogEp) {
       if (!hasTC(tc.id)) s.topoChallengesDone.push(tc.id);
       playWarpChord();
-      addLog(`拓扑挑战通过：${tc.name}（永久 ×8.9）。`);
+      addLog(`拓扑挑战通过：${tc.name}（永久 ×6.0）。`);
     } else addLog(`中止拓扑挑战：${tc.name}。`);
   } else {
     const idx = s.activeChallenge - 20;

@@ -148,7 +148,7 @@ export function updateUI() {
   if (s.phaseLockTimer > 0) buffs.push(`锁相 ×3 · ${Math.ceil(s.phaseLockTimer)}s`);
   if (s.surgeTimer > 0) buffs.push(`张力跃迁 ×3 · ${Math.ceil(s.surgeTimer)}s`);
   if (s.warpSpeedTimer > 0) buffs.push(`加速 5× · ${Math.ceil(s.warpSpeedTimer)}s`);
-  if (s.uBurstTimer > 0) buffs.push(`U-对偶 ×316 · ${Math.ceil(s.uBurstTimer)}s`);
+  if (s.uBurstTimer > 0) buffs.push(`U-对偶 ×398 · ${Math.ceil(s.uBurstTimer)}s`);
   if (s.mirrorInertia > 0) buffs.push(`镜像惯性 · ${Math.ceil(s.mirrorInertia)}s`);
   const strip = $('status-strip');
   setHTML(strip, buffs.map((b) => `<span>${b}</span>`).join(''));
@@ -491,9 +491,9 @@ export function updateUI() {
     if (s.logRadius >= 6.0 || s.gs >= 2.0) anyDual = true;
     const ucCap = getUCoreCap();
     setHTML($('u-status'), s.uBurstTimer > 0
-      ? `U-对偶爆发中（×316 · ${Math.ceil(s.uBurstTimer)}s）· 核心 ${s.uCores}/${ucCap}`
+      ? `U-对偶爆发中（×398 · ${Math.ceil(s.uBurstTimer)}s）· 核心 ${s.uCores}/${ucCap}`
       : (s.tFlipWindow > 0 ? `合流窗开启（${Math.ceil(s.tFlipWindow)}s 内触发强耦合 S-对偶）`
-        : `缠绕 ${fmtMultHTML(s.logWinding)} · 核心 ${s.uCores}/${ucCap}（${fmtMultHTML(s.uCores * Math.log10(2.5))}）`));
+        : `缠绕 ${fmtMultHTML(s.logWinding)} · 核心 ${s.uCores}/${ucCap}（${fmtMultHTML(s.uCores * Math.log10(2.8))}）`));
     $('dual-hud-right').textContent = s.uBurstTimer > 0 ? `U-爆发 ${Math.ceil(s.uBurstTimer)}s` : (s.tFlipWindow > 0 ? `合流窗 ${Math.ceil(s.tFlipWindow)}s` : '待机');
     $('ss-count-lbl').textContent = `${getTotalSSTiers()} / 15`;
     SUPERSTRING_THEORIES.forEach((th) => {
@@ -537,7 +537,7 @@ export function updateUI() {
       anyM = true;
       setHTML(dBtn, `假真空衰变 (+${fmtLogHTML(gain)} ${SYM.LM})`);
     } else {
-      setText(dBtn, `衰变蓄能 ${Math.floor(avg)} / 150`);
+      setText(dBtn, `衰变蓄能 ${Math.floor(avg)} / 140`);
     }
 
     for (let i = 0; i < 4; i++) {

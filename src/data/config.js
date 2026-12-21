@@ -5,13 +5,13 @@ import { SYM, pow10HTML } from '../core/math.js';
 
 export const GEN_SPECS = [
   { tier: 1, name: '基频振弦', logC0: 1.0,  logR: 0.155, baseProd: 1.15 },
-  { tier: 2, name: '二次泛音', logC0: 2.6,  logR: 0.215, baseProd: 0.22 },
-  { tier: 3, name: '三次泛音', logC0: 5.2,  logR: 0.285, baseProd: 0.10 },
-  { tier: 4, name: '四次泛音', logC0: 8.4,  logR: 0.355, baseProd: 0.05 },
-  { tier: 5, name: '五次泛音', logC0: 13.0, logR: 0.44,  baseProd: 0.03 },
-  { tier: 6, name: '六次泛音', logC0: 18.5, logR: 0.54,  baseProd: 0.02 },
-  { tier: 7, name: '七次泛音', logC0: 25.0, logR: 0.65,  baseProd: 0.013 },
-  { tier: 8, name: '八次泛音', logC0: 32.0, logR: 0.76,  baseProd: 0.009 },
+  { tier: 2, name: '二次泛音', logC0: 2.35, logR: 0.215, baseProd: 0.26 },
+  { tier: 3, name: '三次泛音', logC0: 4.85, logR: 0.28,  baseProd: 0.12 },
+  { tier: 4, name: '四次泛音', logC0: 7.75, logR: 0.345, baseProd: 0.065 },
+  { tier: 5, name: '五次泛音', logC0: 12.2, logR: 0.43,  baseProd: 0.036 },
+  { tier: 6, name: '六次泛音', logC0: 17.6, logR: 0.52,  baseProd: 0.024 },
+  { tier: 7, name: '七次泛音', logC0: 24.0, logR: 0.63,  baseProd: 0.015 },
+  { tier: 8, name: '八次泛音', logC0: 31.0, logR: 0.74,  baseProd: 0.010 },
 ];
 
 export const WORLDSHEET_SPECS = [
@@ -55,24 +55,24 @@ export const SM_ROWS = [
       { id: 't',     sym: 't', short: '保留激发态', logCost: 4.3, detail: '顶夸克：每次粒子凝聚保留 2 层激发态' },
       { id: 'b',     sym: 'b', short: '高阶降价',   logCost: 4.7, detail: '底夸克：D5–D8 初始价格除以 100' },
       { id: 'tau',   sym: 'τ', short: 'Q ×2.3',     logCost: 5.1, detail: `陶轻子：${SYM.Q} 获取 ×2.3，弦频底数 +0.018` },
-      { id: 'higgs', sym: 'H', short: '指数 +0.03', logCost: 5.6, detail: '希格斯玻色子：十连跃迁升至 3.0×，产出指数 +0.03' },
+      { id: 'higgs', sym: 'H', short: '指数 +0.03', logCost: 5.6, detail: '希格斯玻色子：十连跃迁升至 2.65–2.95×，产出指数 +0.03' },
     ],
   },
 ];
 
 export const COLLIDER_CHALLENGES = [
-  { id: 0, name: 'E1 · 渐近自由', reqLogQ: 1.6, targetLogEp: 16.0, debuffExp: 0.92,
+  { id: 0, name: 'E1 · 渐近自由', reqLogQ: 1.4, targetLogEp: 16.5, debuffExp: 0.92,
     rule: '禁用胶子绑定 · 产出指数 ×0.92', reward: '全阶 ×2.1 · 胶子系数升至 +8%' },
-  { id: 1, name: 'E2 · 手征破缺', reqLogQ: 2.6, targetLogEp: 22.0, debuffExp: 0.88,
+  { id: 1, name: 'E2 · 手征破缺', reqLogQ: 2.3, targetLogEp: 21.5, debuffExp: 0.88,
     rule: `锁定 ${SYM.alpha} = 1.00 · 产出指数 ×0.88`, reward: `全阶 ×2.1 · ${SYM.alpha} 范围拓宽至 [0.15, 6.0]` },
-  { id: 2, name: 'E3 · 电弱统一', reqLogQ: 3.8, targetLogEp: 28.0, debuffExp: 0.85,
+  { id: 2, name: 'E3 · 电弱统一', reqLogQ: 3.4, targetLogEp: 27.0, debuffExp: 0.85,
     rule: '禁用手动拨弦 · 产出指数 ×0.85', reward: '全阶 ×2.1 · 自动共振率升至 90%' },
-  { id: 3, name: 'E4 · 夸克胶子浆', reqLogQ: 5.0, targetLogEp: 34.0, debuffExp: 0.82,
+  { id: 3, name: 'E4 · 夸克胶子浆', reqLogQ: 4.6, targetLogEp: 33.0, debuffExp: 0.82,
     rule: '禁用弦频加速 · 产出指数 ×0.82', reward: '全阶 ×2.1 · 解锁 T2 D-膜锚定' },
 ];
 
 export const BRANE_SPECS = [
-  { id: 0, code: 'D0', name: 'D0 粒子膜', reqLogB: 0.0,  effect: `每弦全局指数 +0.012 · 累计 ${SYM.B}<sup>0.35</sup>` },
+  { id: 0, code: 'D0', name: 'D0 粒子膜', reqLogB: 0.0,  effect: `每弦全局指数 +0.012 · 累计 ${SYM.B}<sup>0.32</sup>` },
   { id: 1, code: 'D1', name: 'D1 弦膜',   reqLogB: 1.2,  effect: `每弦 ${SYM.Q} 获取 ×2.6` },
   { id: 2, code: 'D2', name: 'D2 薄膜',   reqLogB: 2.5,  effect: '开启 AdS/CFT 全息边界投影' },
   { id: 3, code: 'D3', name: 'D3 空间膜', reqLogB: 4.0,  effect: '公比 −8% · 弦频底数 +0.028' },
@@ -90,20 +90,20 @@ export const MANIFOLD_SPECS = [
 ];
 
 export const TOPO_CHALLENGES = [
-  { id: 0, name: 'TC1 · 奇点吹胀',   reqCy: 2, targetLogEp: 140, debuffExp: 0.86,
-    rule: '通量稳定锁死 0.60 · 指数 ×0.86', reward: '全阶 ×8.9 · 稳定上限 1.05' },
-  { id: 1, name: 'TC2 · 大体积极限', reqCy: 4, targetLogEp: 190, debuffExp: 0.82,
-    rule: `禁用复结构模 ${SYM.h21} · 指数 ×0.82`, reward: '全阶 ×8.9 · 凯勒模附带转生加成' },
-  { id: 2, name: 'TC3 · 强镜像反转', reqCy: 6, targetLogEp: 250, debuffExp: 0.78,
-    rule: '每 30 秒互换霍奇数 · 指数 ×0.78', reward: '全阶 ×8.9 · 开启 T4 门户' },
+  { id: 0, name: 'TC1 · 奇点吹胀',   reqCy: 2, targetLogEp: 155, debuffExp: 0.86,
+    rule: '通量稳定锁死 0.60 · 指数 ×0.86', reward: '全阶 ×6.0 · 稳定上限 1.05' },
+  { id: 1, name: 'TC2 · 大体积极限', reqCy: 4, targetLogEp: 210, debuffExp: 0.82,
+    rule: `禁用复结构模 ${SYM.h21} · 指数 ×0.82`, reward: '全阶 ×6.0 · 凯勒模附带转生加成' },
+  { id: 2, name: 'TC3 · 强镜像反转', reqCy: 6, targetLogEp: 268, debuffExp: 0.78,
+    rule: '每 30 秒互换霍奇数 · 指数 ×0.78', reward: '全阶 ×6.0 · 开启 T4 门户' },
 ];
 
 export const SUPERSTRING_THEORIES = [
-  { id: 0, name: 'Type I · 无定向弦',    targets: [320, 355, 390], exps: [0.86, 0.83, 0.80], rule: '禁引力子与膜碰撞', reward: '每阶全局指数 +0.010' },
-  { id: 1, name: 'Type IIA · 非手征',    targets: [380, 420, 460], exps: [0.82, 0.79, 0.76], rule: '禁用三代夸克共振', reward: '非三代亦提供拓扑倍率' },
-  { id: 2, name: 'Type IIB · 自对偶',    targets: [440, 485, 530], exps: [0.78, 0.75, 0.72], rule: `${SYM.gs} 攀升 ×5`, reward: '解锁 S/T 自动对偶翻转' },
-  { id: 3, name: 'Heterotic SO(32)',     targets: [505, 555, 605], exps: [0.74, 0.71, 0.68], rule: '生成器公比 +0.08', reward: '永久抵消 5% 价格公比' },
-  { id: 4, name: `Heterotic ${SYM.E8}`,  targets: [570, 625, 680], exps: [0.70, 0.67, 0.64], rule: '禁手动拨弦与膜碰撞', reward: '展开第 11 维 M-理论' },
+  { id: 0, name: 'Type I · 无定向弦',    targets: [320, 344, 368], exps: [0.92, 0.89, 0.86], rule: '禁引力子与膜碰撞', reward: '每阶全局指数 +0.010' },
+  { id: 1, name: 'Type IIA · 非手征',    targets: [348, 374, 400], exps: [0.89, 0.86, 0.83], rule: '禁用三代夸克共振', reward: '非三代亦提供拓扑倍率' },
+  { id: 2, name: 'Type IIB · 自对偶',    targets: [376, 404, 432], exps: [0.86, 0.83, 0.80], rule: `${SYM.gs} 攀升 ×5`, reward: '解锁 S/T 自动对偶翻转' },
+  { id: 3, name: 'Heterotic SO(32)',     targets: [412, 442, 472], exps: [0.83, 0.80, 0.77], rule: '生成器公比 +0.08', reward: '永久抵消 5% 价格公比' },
+  { id: 4, name: `Heterotic ${SYM.E8}`,  targets: [442, 470, 496], exps: [0.80, 0.77, 0.74], rule: '禁手动拨弦与膜碰撞', reward: '展开第 11 维 M-理论' },
 ];
 
 export const FLUX_SEEDS = [
@@ -183,7 +183,7 @@ export const SCALE_MILESTONES = [
   { logEp: 3,   label: '10⁻³⁰ m · 世界面',     lore: '弦在时空中扫出二维世界面，极小面积作用量开始支配演化。' },
   { logEp: 6,   label: '10⁻²⁵ m · 谐波共振',   lore: '拨弦频率与张力同相，离散泛音编织出宏观能量。' },
   { logEp: 12,  label: '10⁻¹⁸ m · 夸克轻子',   lore: '高频振动在低能视角下坍缩为点粒子——标准模型初现。' },
-  { logEp: 20,  label: '10⁻¹⁵ m · 质子核子',   lore: '色荷在胶子场中被牢牢禁闭，十连跃迁升至 2.20×。' },
+  { logEp: 20,  label: '10⁻¹⁵ m · 质子核子',   lore: '色荷在胶子场中被牢牢禁闭，十连跃迁升至 2.10×。' },
   { logEp: 36,  label: '10⁻¹⁰ m · 氢原子与膜', lore: '开弦端点触碰到了高维 D-膜。' },
   { logEp: 60,  label: '10⁻⁶ m · 全息边界',    lore: '体空间中的闭弦引力子，在低维边界投射出无尽全息熵。' },
   { logEp: 100, label: '10⁰ m · 六维紧致化',   lore: '多余的六维空间开始卷曲为卡拉比-丘流形。' },
@@ -197,6 +197,6 @@ export const SKILL_SPECS = [
   { id: 2, key: 'C', name: '跃迁', cd: 50, dur: 12, unlockLog: 7.0, desc: '12s 全产率 ×3' },
 ];
 
-export const PROTO_COSTS = [4.0, 6.0, 8.0];
-export const GLOBAL_PACE = 0.48;
+export const PROTO_COSTS = [3.0, 5.0, 7.0];
+export const GLOBAL_PACE = 0.50;
 export const SPEEDS = [1, 2, 5, 20, 100];
