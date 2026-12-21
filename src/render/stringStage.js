@@ -133,7 +133,7 @@ export function renderStringStage(stage, ctx, dtReal, t, pal) {
 
   // 3. 中心极简相位环（精确预判 ×3 共振窗口）
   const phR = Math.min(h * 0.32, 66);
-  const halfArc = Math.acos(0.78);
+  const halfArc = Math.acos(0.72);
   ctx.save();
   ctx.strokeStyle = pal.muted;
   ctx.globalAlpha = 0.32;

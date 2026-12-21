@@ -168,9 +168,9 @@
   pointer-events: none;
 }
 
-/* 过载细线与谐振指令（文字流，无冗余边框卡片） */
+/* 过载细线与谐振指令（文字流，前期隐藏，随进度渐次浮现） */
 .resonance-line {
-  display: flex;
+  display: none;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
@@ -178,6 +178,7 @@
   padding: 10px 0;
   border-bottom: 1px solid var(--line);
 }
+.resonance-line.show { display: flex; }
 .od-wrap {
   display: flex;
   align-items: center;

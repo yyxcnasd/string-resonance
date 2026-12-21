@@ -20,7 +20,7 @@
       <span id="scale-current" class="scale-tag">10⁻³⁵ m · 普朗克弦</span>
     </div>
     <nav class="top-nav">
-      <button id="btn-speed" class="text-btn" type="button" title="时间流速">1×</button>
+      <button id="btn-speed" class="text-btn" type="button" title="时间流速" style="display:none;">1×</button>
       <button id="btn-audio" class="text-btn" type="button">音效</button>
       <button id="btn-theme" class="text-btn" type="button">浅色</button>
       <button id="btn-save-modal" class="text-btn" type="button">存档</button>
@@ -62,7 +62,7 @@
 
       <div id="compass" class="compass" role="button" tabindex="0">
         <div class="compass-head">
-          <span id="compass-text">购入首根 D1 振弦</span>
+          <span id="compass-text">拨动基本弦，唤醒第一丝振动</span>
           <span id="compass-pct" class="compass-pct">0%</span>
         </div>
         <div class="hairline-track"><div id="compass-fill" class="hairline-fill"></div></div>
@@ -105,8 +105,8 @@
     <section>
       <div class="tabs">
         <button class="tab-btn active" data-tab="tab-gen" type="button">弦室</button>
-        <button id="tbtn-sm" class="tab-btn" data-tab="tab-sm" type="button">标准模型<span id="dot-sm" class="tab-dot"></span></button>
-        <button id="tbtn-ch" class="tab-btn" data-tab="tab-ch" type="button">对撞机<span id="dot-ch" class="tab-dot"></span></button>
+        <button id="tbtn-sm" class="tab-btn hidden-tab" data-tab="tab-sm" type="button">标准模型<span id="dot-sm" class="tab-dot"></span></button>
+        <button id="tbtn-ch" class="tab-btn hidden-tab" data-tab="tab-ch" type="button">对撞机<span id="dot-ch" class="tab-dot"></span></button>
         <button id="tbtn-brane" class="tab-btn hidden-tab" data-tab="tab-brane" type="button">膜空间<span id="dot-brane" class="tab-dot"></span></button>
         <button id="tbtn-cy" class="tab-btn hidden-tab" data-tab="tab-cy" type="button">紧致化<span id="dot-cy" class="tab-dot"></span></button>
         <button id="tbtn-dual" class="tab-btn hidden-tab" data-tab="tab-dual" type="button">对偶<span id="dot-dual" class="tab-dot"></span></button>
@@ -125,13 +125,13 @@
           <div id="stage-hint" class="stage-hint">点击或按 Space 拨弦 · 在琥珀相位弧内击中 ×3</div>
         </div>
 
-        <div class="resonance-line">
+        <div id="resonance-line" class="resonance-line">
           <div class="od-wrap">
             <div class="od-track"><div id="od-fill" class="od-fill"></div></div>
             <button id="btn-overdrive" class="skill-link od-meta" type="button" disabled>过载 0%</button>
           </div>
           <div class="skill-links">
-            <button id="btn-skill-0" class="skill-link" type="button">脉冲 [Z]</button>
+            <button id="btn-skill-0" class="skill-link locked" type="button">脉冲 [Z]</button>
             <button id="btn-skill-1" class="skill-link locked" type="button">锁相 [X]</button>
             <button id="btn-skill-2" class="skill-link locked" type="button">跃迁 [C]</button>
           </div>
@@ -147,9 +147,9 @@
           <button id="btn-buy-ts" class="buy-btn" type="button">631</button>
         </div>
 
-        <div class="sec-head">
+        <div id="gen-sec-head" class="sec-head" style="display:none;">
           <span>横向振动</span>
-          <div class="inline-choices" id="buy-mode-group">
+          <div class="inline-choices" id="buy-mode-group" style="display:none;">
             <button class="choice-btn active" data-bmode="1" type="button">×1</button>
             <button class="choice-btn" data-bmode="10" type="button">×10</button>
             <button class="choice-btn" data-bmode="to10" type="button">→10</button>
@@ -393,7 +393,10 @@
     <div class="modal">
       <h3>
         <span>存档与统计</span>
-        <button id="btn-reduce-motion" class="text-btn" type="button" style="font-family:var(--font-mono);font-size:11px;">减弱动效：关</button>
+        <div style="display:flex;gap:14px;align-items:baseline;">
+          <button id="btn-modal-speed" class="text-btn" type="button" style="font-family:var(--font-mono);font-size:11px;">流速：1×</button>
+          <button id="btn-reduce-motion" class="text-btn" type="button" style="font-family:var(--font-mono);font-size:11px;">减弱动效：关</button>
+        </div>
       </h3>
       <div class="modal-stats" id="modal-stats"></div>
       <div class="modal-note">快捷键：Space 拨弦 · E 过载 · Z/X/C 谐振技 · F 捕获涨落 · 1–8 购弦 · M 最大 · B 跃迁</div>

@@ -241,7 +241,8 @@ export function getCurrentEpsLog() {
 
 export function getClickGainLog(isSweet = false) {
   const epsLog = getCurrentEpsLog();
-  const base = epsLog > NEG_INF / 2 ? logAdd(0, epsLog + Math.log10(0.032)) : 0;
+  const baseClick = Math.log10(1.5);
+  const base = epsLog > NEG_INF / 2 ? logAdd(baseClick, epsLog + Math.log10(0.036)) : baseClick;
   const { lm } = getD1ExtraMultAndExp();
   const comboBonus = isSweet ? Math.log10(1 + Math.min(20, store.state.combo) * 0.05) : 0;
   return base + lm - 0.8 * Math.log10(getEffectiveAlpha()) + (isSweet ? Math.log10(3) : 0) + comboBonus;

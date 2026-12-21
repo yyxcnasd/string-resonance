@@ -449,11 +449,13 @@ export function bindEvents(onResize) {
   $('ach-matrix').addEventListener('click', showAch);
 
   // 顶栏控制
-  $('btn-speed').addEventListener('click', () => {
+  const cycleSpeed = () => {
     const i = SPEEDS.indexOf(store.state.speedMult);
     store.state.speedMult = SPEEDS[(i + 1) % SPEEDS.length];
     playTick(); updateUI();
-  });
+  };
+  $('btn-speed').addEventListener('click', cycleSpeed);
+  $('btn-modal-speed').addEventListener('click', cycleSpeed);
   $('btn-audio').addEventListener('click', () => {
     store.state.audioEnabled = !store.state.audioEnabled;
     if (store.state.audioEnabled) playTick();

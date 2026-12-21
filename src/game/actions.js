@@ -19,7 +19,7 @@ import {
 } from './formulas.js';
 
 export const isSweetWindow = () =>
-  store.state.phaseLockTimer > 0 || store.state.odTimer > 0 || Math.abs(Math.cos(fx.wavePhase)) >= 0.78;
+  store.state.phaseLockTimer > 0 || store.state.odTimer > 0 || Math.abs(Math.cos(fx.wavePhase)) >= 0.72;
 
 export function spawnAnomaly() {
   const s = store.state;
@@ -35,10 +35,10 @@ export function spawnAnomaly() {
   fx.anomaly = {
     x: left ? 52 : w - 52,
     y: 64 + Math.random() * Math.max(40, h - 128),
-    vx: (left ? 1 : -1) * (24 + Math.random() * 14),
-    vy: (Math.random() - 0.5) * 14,
-    life: 11,
-    maxLife: 11,
+    vx: (left ? 1 : -1) * (20 + Math.random() * 12),
+    vy: (Math.random() - 0.5) * 12,
+    life: 14,
+    maxLife: 14,
     kind,
   };
   playAnomalyPing(false);
@@ -103,16 +103,22 @@ export function pluckString(cx, cy, forceSweet = false) {
     s.resDecayTimer = 0;
     s.sweetPlucks += 1;
     s.combo += 1;
-    s.comboTimer = 4.2;
+    s.comboTimer = 4.6;
     if (s.combo > s.maxCombo) s.maxCombo = s.combo;
-    if (s.odTimer <= 0) s.odCharge = Math.min(100, s.odCharge + 10);
+    if (s.odTimer <= 0 && (s.logBestEp >= 3 || s.t1Unlocked)) {
+      s.odCharge = Math.min(100, s.odCharge + 10);
+      if (s.odCharge >= 100) triggerOverdrive();
+    }
     fx.flash = 1.0;
     if (!s.reduceMotion) fx.shake = Math.min(3.8, fx.shake + 1.6);
   } else {
     s.resDecayTimer = 0;
     s.combo = 0;
     s.comboTimer = 0;
-    if (s.odTimer <= 0) s.odCharge = Math.min(100, s.odCharge + 2.5);
+    if (s.odTimer <= 0 && (s.logBestEp >= 3 || s.t1Unlocked)) {
+      s.odCharge = Math.min(100, s.odCharge + 3);
+      if (s.odCharge >= 100) triggerOverdrive();
+    }
   }
   s.pluckCount += 1;
   fx.waveAmp = Math.min(1.05, fx.waveAmp + (sweet ? 0.62 : 0.30));
@@ -149,10 +155,9 @@ export function useSkill(id, onStep) {
   const s = store.state;
   const sp = SKILL_SPECS[id];
   if (!sp || s.skillCd[id] > 0) return;
-  const unlocked = sp.unlockLog === null
-    || s.logBestEp >= sp.unlockLog
-    || (id === 1 && getWorldsheetCount() > 0)
-    || (id === 2 && s.genBought[2] > 0);
+  const unlocked = s.t1Unlocked || s.logBestEp >= sp.unlockLog
+    || (id === 1 && getWorldsheetCount() >= 2)
+    || (id === 2 && s.genBought[3] > 0);
   if (!unlocked) return;
   s.skillCd[id] = sp.cd;
   if (id === 0) {

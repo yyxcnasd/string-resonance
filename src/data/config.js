@@ -4,13 +4,13 @@
 import { SYM, pow10HTML } from '../core/math.js';
 
 export const GEN_SPECS = [
-  { tier: 1, name: '基频振弦', logC0: 1.0,  logR: 0.155, baseProd: 0.85 },
-  { tier: 2, name: '二次泛音', logC0: 2.6,  logR: 0.215, baseProd: 0.18 },
-  { tier: 3, name: '三次泛音', logC0: 5.2,  logR: 0.285, baseProd: 0.09 },
-  { tier: 4, name: '四次泛音', logC0: 8.4,  logR: 0.355, baseProd: 0.045 },
-  { tier: 5, name: '五次泛音', logC0: 13.0, logR: 0.44,  baseProd: 0.028 },
-  { tier: 6, name: '六次泛音', logC0: 18.5, logR: 0.54,  baseProd: 0.018 },
-  { tier: 7, name: '七次泛音', logC0: 25.0, logR: 0.65,  baseProd: 0.012 },
+  { tier: 1, name: '基频振弦', logC0: 1.0,  logR: 0.155, baseProd: 1.15 },
+  { tier: 2, name: '二次泛音', logC0: 2.6,  logR: 0.215, baseProd: 0.22 },
+  { tier: 3, name: '三次泛音', logC0: 5.2,  logR: 0.285, baseProd: 0.10 },
+  { tier: 4, name: '四次泛音', logC0: 8.4,  logR: 0.355, baseProd: 0.05 },
+  { tier: 5, name: '五次泛音', logC0: 13.0, logR: 0.44,  baseProd: 0.03 },
+  { tier: 6, name: '六次泛音', logC0: 18.5, logR: 0.54,  baseProd: 0.02 },
+  { tier: 7, name: '七次泛音', logC0: 25.0, logR: 0.65,  baseProd: 0.013 },
   { tier: 8, name: '八次泛音', logC0: 32.0, logR: 0.76,  baseProd: 0.009 },
 ];
 
@@ -192,11 +192,11 @@ export const SCALE_MILESTONES = [
 ];
 
 export const SKILL_SPECS = [
-  { id: 0, key: 'Z', name: '脉冲', cd: 16, dur: 0,  unlockLog: null, desc: '连续 6 次谐波拨弦' },
-  { id: 1, key: 'X', name: '锁相', cd: 32, dur: 8,  unlockLog: 3,    desc: '8s 常开共振窗' },
-  { id: 2, key: 'C', name: '跃迁', cd: 50, dur: 12, unlockLog: 5,    desc: '12s 全产率 ×3' },
+  { id: 0, key: 'Z', name: '脉冲', cd: 16, dur: 0,  unlockLog: 3.5, desc: '连续 6 次谐波拨弦' },
+  { id: 1, key: 'X', name: '锁相', cd: 32, dur: 8,  unlockLog: 5.5, desc: '8s 常开共振窗' },
+  { id: 2, key: 'C', name: '跃迁', cd: 50, dur: 12, unlockLog: 7.0, desc: '12s 全产率 ×3' },
 ];
 
 export const PROTO_COSTS = [4.0, 6.0, 8.0];
-export const GLOBAL_PACE = 0.42;
+export const GLOBAL_PACE = 0.48;
 export const SPEEDS = [1, 2, 5, 20, 100];

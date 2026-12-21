@@ -85,10 +85,12 @@ export function tickLogic(dtReal) {
     if (s.comboTimer === 0) s.combo = 0;
   }
 
-  // 游离量子涨落
+  // 游离量子涨落（前期不打扰，稳定成长至 10⁴ 后作为惊喜出现）
   if (!fx.anomaly) {
-    fx.anomalyCooldown -= dtReal;
-    if (fx.anomalyCooldown <= 0 && (s.pluckCount >= 2 || s.genBought[0] >= 1)) spawnAnomaly();
+    if (s.logBestEp >= 4.0 || s.t1Unlocked) {
+      fx.anomalyCooldown -= dtReal;
+      if (fx.anomalyCooldown <= 0) spawnAnomaly();
+    }
   } else {
     fx.anomaly.life -= dtReal;
     fx.anomaly.x += fx.anomaly.vx * dtReal;
@@ -97,17 +99,17 @@ export function tickLogic(dtReal) {
     if (fx.anomaly.y < 50 || fx.anomaly.y > h - 40) fx.anomaly.vy *= -1;
     if (fx.anomaly.life <= 0) {
       fx.anomaly = null;
-      fx.anomalyCooldown = 24 + Math.random() * 14;
+      fx.anomalyCooldown = 30 + Math.random() * 18;
     }
   }
 
-  // 谐波共振维持与衰减
+  // 谐波共振维持与衰减（前期衰减更宽容）
   const maxRes = getMaxResonance();
   if (hasSM('e')) {
     const targetRes = Math.floor(maxRes * (s.challengesDone.includes(2) ? 0.90 : 0.75));
     if (s.resLevel < targetRes) s.resLevel = Math.min(targetRes, s.resLevel + dt * 3.0);
   }
-  const decayDelay = (s.logBestEp >= 6 ? 12.0 : 8.0) * (hasSM('nu_e') ? 2.0 : 1.0);
+  const decayDelay = (s.logBestEp >= 6 ? 16.0 : 12.0) * (hasSM('nu_e') ? 2.0 : 1.0);
   s.resDecayTimer += dtReal;
   if (s.resDecayTimer > decayDelay && s.resLevel > 0) {
     const floorRes = hasSM('e') ? Math.floor(maxRes * (s.challengesDone.includes(2) ? 0.90 : 0.75)) : 0;

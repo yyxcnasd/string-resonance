@@ -9,12 +9,19 @@ import {
 
 export function getNextObjective() {
   const s = store.state;
+  if (s.genBought[0] === 0 && s.logBestEp < 0.6) {
+    const p = s.logEp <= NEG_INF / 2 ? 0 : Math.min(1, Math.pow(10, s.logEp - 0.6));
+    return { html: '拨动基本弦，唤醒第一丝振动', pct: p * 100, tab: 'tab-gen' };
+  }
   if (s.genBought[0] === 0) {
     const p = s.logEp <= NEG_INF / 2 ? 0 : Math.min(1, Math.pow(10, s.logEp - 1));
     return { html: `购入首根 D1 振弦（10 ${SYM.Ep}）`, pct: p * 100, tab: 'tab-gen' };
   }
+  if (s.logBestEp < 2.2 && s.tickspeedBought === 0) {
+    return { html: `累积能量解锁弦频加速（160 ${SYM.Ep}）`, pct: Math.max(0, Math.min(100, (s.logBestEp / 2.2) * 100)), tab: 'tab-gen' };
+  }
   if (s.logBestEp < 3 && getWorldsheetCount() === 0) {
-    return { html: `开启世界面量子化（${pow10HTML(3)} ${SYM.Ep}）`, pct: Math.max(0, Math.min(100, (s.logBestEp / 3) * 100)), tab: 'tab-gen' };
+    return { html: `开启世界面与泛音过载（${pow10HTML(3)} ${SYM.Ep}）`, pct: Math.max(0, Math.min(100, (s.logBestEp / 3) * 100)), tab: 'tab-gen' };
   }
   if (!s.t1Unlocked) {
     return { html: `粒子凝聚（${pow10HTML(12)} ${SYM.Ep}）`, pct: Math.max(0, Math.min(100, (s.logEp / 12) * 100)), tab: 'tab-gen' };

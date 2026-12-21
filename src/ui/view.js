@@ -56,15 +56,23 @@ export function renderStatsModal() {
 export function updateUI() {
   const s = store.state;
 
-  // 渐进式页签
+  // 渐进式页签（前期只显示「弦室」与「成就」，杜绝无用锁页签干扰）
+  $('tbtn-sm').classList.toggle('hidden-tab', s.logBestEp < 10 && !s.t1Unlocked);
+  $('tbtn-ch').classList.toggle('hidden-tab', !s.t1Unlocked);
   $('tbtn-brane').classList.toggle('hidden-tab', !s.t1Unlocked && !s.t2Unlocked);
   $('tbtn-cy').classList.toggle('hidden-tab', !s.t2Unlocked && !s.t3Unlocked);
   $('tbtn-dual').classList.toggle('hidden-tab', !s.t3Unlocked && !s.t4Unlocked);
   $('tbtn-m').classList.toggle('hidden-tab', !s.t4Unlocked && !s.t5Unlocked);
 
   const spd = $('btn-speed');
+  spd.style.display = s.t1Unlocked ? 'inline-block' : 'none';
   spd.textContent = `${s.speedMult}×`;
   spd.classList.toggle('active', s.speedMult > 1);
+  const mSpd = $('btn-modal-speed');
+  if (mSpd) {
+    mSpd.textContent = `流速：${s.speedMult}×`;
+    mSpd.classList.toggle('active', s.speedMult > 1);
+  }
   $('btn-audio').textContent = s.audioEnabled ? '音效' : '静音';
   $('btn-audio').classList.toggle('active', !s.audioEnabled);
 
@@ -112,25 +120,25 @@ export function updateUI() {
 
   $('stage-hint').classList.toggle('fade', s.pluckCount >= 4);
 
-  // 过载细线与谐振技链接
+  // 过载细线与谐振技链接（10³ Eₚ 后浮现，满 100% 自动触发）
+  const showResLine = s.logBestEp >= 3.0 || s.t1Unlocked || s.odTimer > 0;
+  $('resonance-line').classList.toggle('show', showResLine);
   const odPct = s.odTimer > 0 ? (s.odTimer / 12) * 100 : s.odCharge;
   $('od-fill').style.width = `${Math.min(100, Math.max(0, odPct)).toFixed(1)}%`;
   const odBtn = $('btn-overdrive');
   if (s.odTimer > 0) {
-    odBtn.textContent = `过载中 · ${Math.ceil(s.odTimer)}s`;
+    odBtn.textContent = `泛音过载 ×4 · ${Math.ceil(s.odTimer)}s`;
     odBtn.disabled = true; odBtn.classList.add('on');
-  } else if (s.odCharge >= 100) {
-    odBtn.textContent = '释放过载 [E]';
-    odBtn.disabled = false; odBtn.classList.add('on');
   } else {
     odBtn.textContent = `过载 ${Math.floor(s.odCharge)}%`;
-    odBtn.disabled = true; odBtn.classList.remove('on');
+    odBtn.disabled = s.odCharge < 100;
+    odBtn.classList.toggle('on', s.odCharge >= 100);
   }
 
   SKILL_SPECS.forEach((sp) => {
     const btn = $(`btn-skill-${sp.id}`);
-    const unlocked = sp.unlockLog === null || s.logBestEp >= sp.unlockLog
-      || (sp.id === 1 && getWorldsheetCount() > 0) || (sp.id === 2 && s.genBought[2] > 0);
+    const unlocked = s.t1Unlocked || s.logBestEp >= sp.unlockLog
+      || (sp.id === 1 && getWorldsheetCount() >= 2) || (sp.id === 2 && s.genBought[3] > 0);
     btn.classList.toggle('locked', !unlocked);
     if (!unlocked) return;
     const cd = s.skillCd[sp.id];
@@ -203,16 +211,24 @@ export function updateUI() {
     });
   }
 
-  // 生成器 D1–D8
-  let shownLocked = false;
+  // 生成器 D1–D8（先只有拨弦 → 4 Eₚ 浮现 D1 → 买下后再逐步揭示后续）
+  const showGenHeader = s.logBestEp >= 0.6 || s.genBought[0] > 0 || s.t1Unlocked;
+  $('gen-sec-head').style.display = showGenHeader ? 'flex' : 'none';
+  const totalBought = s.genBought.reduce((a, b) => a + b, 0);
+  $('buy-mode-group').style.display = (totalBought >= 12 || s.t1Unlocked) ? 'flex' : 'none';
+
   GEN_SPECS.forEach((g, i) => {
     const row = $(`gen-row-${i}`);
+    if (i === 0 && !showGenHeader) {
+      row.classList.add('hidden');
+      return;
+    }
     const unl = isGenUnlocked(i);
     if (!unl) {
-      if (!shownLocked && (i <= 3 || s.t1Unlocked)) {
-        row.classList.remove('hidden'); row.classList.add('locked'); shownLocked = true;
-      } else row.classList.add('hidden');
-    } else row.classList.remove('hidden', 'locked');
+      row.classList.add('hidden');
+      return;
+    }
+    row.classList.remove('hidden', 'locked');
 
     $(`gen-count-${i}`).innerHTML = fmtLogHTML(s.logGenAmt[i]);
     $(`gen-mult-${i}`).innerHTML = fmtMultHTML(getGenMultLog(i));
@@ -228,8 +244,8 @@ export function updateUI() {
     }
   });
 
-  // α′ 与世界面
-  $('alpha-block').classList.toggle('show', s.genBought[1] > 0 || s.logBestEp >= 1.8 || s.t1Unlocked);
+  // α′ 延后至理解基础之后（10⁵ Eₚ 或 D3 已购），世界面在 10³ Eₚ 出现
+  $('alpha-block').classList.toggle('show', s.genBought[2] > 0 || s.logBestEp >= 5.0 || s.t1Unlocked);
   const a = getEffectiveAlpha();
   const slider = $('alpha-slider');
   slider.min = hasCh(1) ? '0.15' : '0.2'; slider.max = hasCh(1) ? '6.0' : '5.0';
@@ -239,7 +255,7 @@ export function updateUI() {
   $('alpha-eff-high').textContent = `D4–D8 ${Math.pow(a, 0.55).toFixed(2)}×`;
   $('alpha-eff-cost').textContent = `造价 ${Math.pow(a, -0.15).toFixed(2)}×`;
 
-  $('ws-block').classList.toggle('show', s.logBestEp >= 2.6 || getWorldsheetCount() > 0 || s.t1Unlocked);
+  $('ws-block').classList.toggle('show', s.logBestEp >= 3.0 || getWorldsheetCount() > 0 || s.t1Unlocked);
   $('ws-summary').textContent = `${getWorldsheetCount()} / 4`;
   WORLDSHEET_SPECS.forEach((ws) => {
     const btn = $(`ws-btn-${ws.id}`);
